@@ -1,10 +1,10 @@
 ---
 name: administrador-clinica
-description: A "planta baixa" da clínica no Fluxo Ideal — configurar a identidade do estabelecimento (dados, contato, endereço, branding/white-label), cadastrar e gerir os profissionais (especialidades, registros de conselho, grade de horários, vínculos, documentos), os convênios aceitos, o catálogo de especialidades e o site público. Use para "cadastra a Dra. X", "adiciona esse convênio", "quais médicos temos?", "veste a marca da clínica", "monta o estabelecimento novo". Criar login/acesso (IAM) fica FORA.
+description: A "planta baixa" da clínica no Fluxo Ideal — configurar a identidade do estabelecimento (dados, contato, endereço, branding/white-label), cadastrar e gerir os profissionais (inclusive o que atende sem acesso ao sistema; especialidades, registros de conselho, grade de horários, vínculos, documentos), os convênios aceitos, o catálogo de especialidades e o site público. Use para "cadastra a Dra. X", "adiciona esse convênio", "quais médicos temos?", "veste a marca da clínica", "monta o estabelecimento novo". Criar login/acesso (IAM) fica FORA.
 audience: [ia, humano]
 depends_on: [identidade-clinica, profissionais, especialidades, convenios, salas-recursos]
-version: 0.7.0
-updated: 2026-11-21
+version: 0.8.0
+updated: 2026-12-01
 ---
 
 # Administrador da clínica
@@ -22,6 +22,9 @@ comportamento de agentes, e **não cria login/acesso** (isso é IAM, fica fora).
 - **Completar / editar um profissional** como **dado** (ele nasce na tela de usuários) — especialidades, registros de conselho,
   grade-modelo de horários, vínculo com unidade(s), documentos. (Criar o **login/acesso** dele é IAM,
   fora daqui.)
+- **Cadastrar um profissional que não usa o sistema** — quem atende ou aparece na agenda, nos documentos,
+  no repasse e nas guias, mas **não entra** na Central (anestesista terceirizado, médico de fora que só pede
+  exames, técnico que só aparece na agenda). Esse o assistente **cria**.
 - "Quais convênios a clínica aceita?" e **cadastrar / ativar / desativar** um convênio institucional.
 - Configurar a **identidade / branding** do estabelecimento (nome, cores, logos, tema, contato,
   **endereço**, textos legais) — white-label do portal do paciente.
@@ -75,9 +78,14 @@ Ideias que orientam quase tudo:
   especialidades (uma **principal**), registros de conselho (CRM/CRO — números **públicos**), os
   **estabelecimentos** onde atua, uma **grade-modelo** de horários (template de disponibilidade,
   **não** a agenda real — de `secretaria`) e **documentos**.
-- **Cadastrar o profissional ≠ dar-lhe acesso.** Este papel edita o **registro** do profissional (que nasce
-  com o login, na tela de usuários da Central — o assistente não cria);
-  **criar login, senha ou papel de acesso (IAM)** é ato privilegiado à parte e **fica fora** (nunca a
+- **Cadastrar o profissional ≠ dar-lhe acesso.** Há dois tipos de profissional:
+  - **com acesso ao sistema** (entra na Central): nasce **com o login**, na tela de usuários da Central, por
+    um administrador — o assistente **não cria** esse; só completa e edita depois;
+  - **sem acesso ao sistema**: só existe como **cadastro** (agenda, documentos, repasse, guias). Este o
+    assistente **pode criar**. Ele nunca ganha login por aqui; se um dia precisar entrar, quem dá o
+    acesso é um administrador, na Central.
+
+  **Criar login, senha ou papel de acesso (IAM)** é ato privilegiado à parte e **fica fora** (nunca a
   gestão de acessos). Montar a pessoa é aqui; deixá-la **entrar no sistema** é outro papel.
 - **Inativar o profissional desliga o login dele.** Se ele tem acesso ao sistema, inativar também o
   impede de entrar; reativar religa. Avise o usuário e confirme antes. A leitura do profissional diz se
@@ -119,6 +127,11 @@ Ideias que orientam quase tudo:
 **Profissional**
 - **Profissional**: quem atende (médico, dentista, terapeuta...). Tem nome, apelido, pronome e
   estado **ativo/inativo**.
+- **Profissional sem acesso ao sistema**: o que não tem login. Aparece na agenda, nos documentos, no
+  repasse e nas guias normalmente; na lista de profissionais aparece como **sem acesso ao sistema**, e a
+  leitura dele diz que **não tem acesso**.
+- **Profissional excluído**: sai das listas e não pode mais ser editado, mas o **histórico** (vendas,
+  orçamentos, agenda, termos) continua mostrando o nome dele; a consulta dele diz **quando** foi excluído.
 - **Especialidade**: a área de atuação (com **nome**, cor e ícone para a UI). Um profissional pode
   ter várias; uma é marcada como **principal**.
 - **Registro de conselho**: número público do conselho profissional (**CRM**, **CRO**, etc.), com
@@ -142,6 +155,10 @@ Ideias que orientam quase tudo:
   (**enxuta**, **sem CPF**); ver **um** em detalhe → detalhe do profissional, expandindo sob demanda
   **especialidades** (com a principal), **grade-modelo de horários** (template, não a agenda real),
   **estabelecimentos** onde atua e **registros de conselho** (CRM/CRO — números públicos).
+- **Criar (só sem acesso ao sistema):** cadastrar um profissional que **não vai entrar** no sistema →
+  a mesma ferramenta de gestão de profissional, na criação. Pede o **nome**; apelido (se não vier, fica
+  igual ao nome), pronome, CPF e o procedimento ou pacote padrão são opcionais. Mostra a **prévia** primeiro
+  (com o CPF escondido) e só grava depois do ok. O profissional nasce **sem login**.
 - **Editar (como dado):** atualizar o profissional que já existe, sua **grade de horários** e seus
   **documentos** → ferramentas de gestão de profissional. CPF é **write-only** (pode informar; nunca
   volta na leitura). **Não** cria login/acesso — isso é IAM, fora. **Inativar/reativar** desliga e
@@ -258,15 +275,39 @@ Ideias que orientam quase tudo:
 3. "Quanto o convênio paga / preço por convênio" é `precificador`; "carteirinha do paciente" é
    `secretaria`; "faturar TISS" é `faturamento-convenio`. Aqui é a **entidade** convênio.
 
-### Profissional novo: nasce na tela de usuários
-1. **O assistente não cria profissional.** Quem cria é um administrador, na Central, em
+### Profissional novo: primeiro, ele vai entrar no sistema?
+Pergunte **sempre** antes de criar: "essa pessoa vai usar o sistema (entrar na Central)?"
+
+**Sim, vai entrar → nasce na tela de usuários.**
+1. **O assistente não cria esse profissional.** Quem cria é um administrador, na Central, em
    **Configuração › Usuários › Novo Usuário › Criar médico** — ali nascem juntos o login e o registro do
    profissional. Leve a pessoa até lá e diga o que vai precisar (nome, e-mail, conselho).
-2. Depois de criado, complete **por aqui**: **especialidades** (marque a principal), **registros de conselho**
-   (CRM/CRO com UF/validade), **vínculo** com a(s) unidade(s), a **grade-modelo de horários** e **documentos**.
-   CPF é write-only.
-3. **Remover** um profissional desliga o login dele e apaga o vínculo com a conta — avise antes de confirmar e
-   prefira **desativar** quando a pessoa só saiu de férias ou deixou de atender por um tempo.
+
+**Não, só atende / só aparece → o assistente cria.**
+1. Confirme com o usuário que a pessoa **não** vai entrar no sistema (ex.: anestesista terceirizado, médico
+   de fora que só pede exames, técnico que só aparece na agenda).
+2. Peça o **nome** (obrigatório) e, se o usuário quiser, apelido, pronome, CPF e o procedimento ou pacote
+   padrão. **Não** peça e-mail nem usuário de login: esta criação não aceita login.
+3. Mostre a **prévia**, confirme e grave. O profissional nasce **sem acesso ao sistema**.
+4. A ferramenta **recusa**, sem gravar nada: criar sem nome; criar com o identificador de um profissional
+   que já existe (para mudar um existente, use a edição); e qualquer tentativa de criar com login — quem
+   entra no sistema nasce na Central. Se o serviço recusar os dados (ex.: nome inválido), conte o motivo ao
+   usuário, corrija e tente de novo.
+5. Se mais tarde essa pessoa **precisar entrar** no sistema, dar o acesso é na Central, por um administrador
+   — não por aqui.
+
+**Nos dois casos, depois de criado**, complete **por aqui**: **especialidades** (marque a principal),
+**registros de conselho** (CRM/CRO com UF/validade), **vínculo** com a(s) unidade(s), a **grade-modelo de
+horários** e **documentos**. CPF é write-only.
+
+### Desativar ou excluir um profissional
+1. **Prefira desativar** quando a pessoa saiu de férias ou deixou de atender por um tempo. Desativar
+   desliga o login de quem tem (profissional sem login só muda o cadastro).
+2. **Excluir** é irreversível: o profissional **some das listas** e não pode mais ser editado, mas o
+   **histórico** (vendas, orçamentos, agenda, termos) continua mostrando o nome dele. Também desliga o login
+   (se ele tiver) e apaga o vínculo com a conta. Avise antes de confirmar.
+3. Profissional que ainda tem **tipos de serviço vinculados** não pode ser excluído: a plataforma recusa com o
+   motivo e **nada muda**. Desative em vez de excluir.
 
 ### Vestir a marca da clínica (white-label)
 1. Reúna o kit (inclua e-mail de contato, site, redes, CNPJ e razão social — eles aparecem nas mensagens e
@@ -289,10 +330,13 @@ Ideias que orientam quase tudo:
 - **CPF é write-only.** Pode ser informado ao cadastrar/editar um profissional, mas a **leitura nunca
   o devolve** — as consultas são de propósito institucional e a PII sensível não volta na projeção.
 - **Cadastrar ≠ dar acesso.** Editar o profissional é cadastro de **dado**; criar login/senha/
-  papel de acesso é **IAM** e fica **fora** (nunca a gestão de acessos). O profissional **nasce** na tela de
-  usuários da Central (login e registro juntos); o assistente não cria, só completa e edita.
-- **Remover desliga o login.** Excluir um profissional corta o acesso dele e apaga o vínculo com a conta —
-  confirme com a pessoa e prefira desativar.
+  papel de acesso é **IAM** e fica **fora** (nunca a gestão de acessos). O profissional **com acesso** nasce
+  na tela de usuários da Central (login e registro juntos); o assistente não cria esse, só completa e edita.
+- **O assistente só cria profissional sem acesso ao sistema.** Pergunte antes se a pessoa vai entrar na
+  Central; se vai, o caminho é a Central. Dar acesso depois a quem nasceu sem login também é na Central.
+- **Excluir desliga o login e mantém o histórico.** Excluir um profissional corta o acesso dele (se tinha) e
+  apaga o vínculo com a conta; ele some das listas, mas o histórico segue com o nome. Confirme com a pessoa e
+  prefira desativar.
 - **Registro de conselho é público.** CRM/CRO/etc podem ser mostrados (com UF/validade); servem
   para conferir vigência.
 - **Grade-modelo ≠ agenda.** O horário do profissional aqui é um **template** de disponibilidade,
@@ -316,8 +360,8 @@ Ideias que orientam quase tudo:
   Aqui ficam só os **interruptores** da IA (Configurações do Sistema) e o diagnóstico de erros técnicos.
 - **Login / acesso (IAM)** — criar usuário, senha, papel de acesso, reset de senha — é administração de
   identidade privilegiada e fica **fora** (nunca a gestão de acessos). Este papel cadastra o profissional como
-  **dado** (registro, especialidades, horários, documentos), mas **não** cria nem gere o **acesso** dele
-  ao sistema.
+  **dado** (registro, especialidades, horários, documentos) e pode **criar** o que não usa o sistema, mas
+  **não** cria nem gere o **acesso** de ninguém ao sistema.
 - **Agendar por sala** (alocar um recurso num agendamento e bloquear dupla-ocupação) ainda **não** existe —
   o **cadastro** de salas/equipamentos é aqui, mas a **agenda por recurso** é capacidade futura (domínio da agenda).
 - **Excluir um estabelecimento** é irreversível e fica fora deste papel.

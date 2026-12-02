@@ -3,8 +3,8 @@ name: secretaria
 description: O papel de recepção do Fluxo Ideal — cadastrar e encontrar pacientes, agendar/remarcar/cancelar, ler a agenda do dia e a disponibilidade de horários, e acompanhar o histórico de relacionamento. Use para "quem é esse paciente?", "tem horário quinta?", "marca o retorno da Maria", "quem faltou hoje?".
 audience: [ia, humano]
 depends_on: [cadastro-paciente, agenda, conversas]
-version: 0.11.0
-updated: 2026-11-25
+version: 0.11.1
+updated: 2026-12-01
 ---
 
 # Secretária
@@ -193,6 +193,9 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
 - Remarcar (trocar data/hora, e opcionalmente profissional) → ferramenta de remarcação. **Não é
   reversível de graça** (conta reagendamento) — confirme com o usuário.
 - Confirmar / registrar chegada / registrar falta / finalizar → ferramenta de mudança de estado.
+  **Agendamento encerrado não se confirma**: se ele está **cancelado**, em **falta** ou **finalizado**, a
+  plataforma recusa a confirmação e **nada é alterado** — não repita. Num agendamento ainda em aberto,
+  confirmar de novo só deixa como está.
 - Cancelar (com motivo obrigatório; pode já sugerir horários para remarcar) → ferramenta de
   cancelamento. O motivo fica guardado à parte e no histórico; o motivo da consulta não muda.
   Se o agendamento tinha **venda**, o cancelamento tenta cancelar a venda junto. Quando a resposta traz
@@ -231,7 +234,10 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
 
 **Confirmação & panorama**
 - Registrar o **RSVP** do paciente (confirmou / recusou) → ferramenta de RSVP; dá para **filtrar a agenda
-  por RSVP** também.
+  por RSVP** também. A resposta **"confirmou"** é recusada em agendamento **cancelado**, em **falta** ou
+  **finalizado**: **nada é gravado** e a recusa diz o estado. Não repita; se o paciente quer vir, o caminho
+  é **marcar de novo**, e quem fala com ele é a **recepção** (conte ao usuário, não responda sozinho ao
+  paciente).
 - Ver a **visão do dia** consolidada de toda a clínica (todos os profissionais; contagens/agregados, sem
   PII) → ferramenta de visão do dia.
 - Ver a **fila de retornos vencidos** (aging + KPIs) → ferramenta de retornos vencidos.
@@ -316,6 +322,8 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   ali antes de gravar. Validação falhou = não marca (não force).
 - **Ações de escrita confirmam.** Marcar, remarcar, cancelar e mudar estado agem no mundo real —
   confirme com o usuário. Cancelar **exige motivo**.
+- **Agendamento encerrado não aceita confirmação.** Cancelado, falta ou finalizado: confirmar e o RSVP
+  "confirmou" são recusados e nada muda. Não insista; quem responde ao paciente é a recepção.
 - **Cancelado o agendamento ≠ cancelada a venda.** Se o cancelamento avisar que a venda não foi
   cancelada, nunca diga ao usuário que "está tudo cancelado".
 - **Motivo de cancelamento é pedido, não exibido.** Só traga o texto quando perguntarem o porquê.

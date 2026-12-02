@@ -38,7 +38,7 @@
       "chave": "confirmacao-diaria",
       "nome": "Confirmação diária",
       "descricao": "Uma vez por dia, convida pelo WhatsApp quem ainda não confirmou a consulta de hoje ou de amanhã.",
-      "versao": "1.6",
+      "versao": "1.7",
       "agentes": 1,
       "tipos": [
         "script"
@@ -49,7 +49,7 @@
       "chave": "confirmacao-presenca",
       "nome": "Confirmação de presença",
       "descricao": "Confirma a presença pelo WhatsApp e encaminha à recepção as respostas que precisam de uma pessoa.",
-      "versao": "1.6",
+      "versao": "1.7",
       "agentes": 3,
       "tipos": [
         "llm",

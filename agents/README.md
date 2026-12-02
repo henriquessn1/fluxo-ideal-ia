@@ -80,6 +80,7 @@ mas **não mexe no liga/desliga** que a clínica escolheu:
 | [laudo-aviso](./times/laudo-aviso/) | Quando o resultado de um exame é liberado (pela médica ou automaticamente), avisa o paciente que há um resultado novo no portal, sem citar o exame, uma vez por exame (WhatsApp ou e-mail). Vem desligado | 1 (script) | médio |
 | [laudo-liberacao-automatica](./times/laudo-liberacao-automatica/) | Quando o laudo é ligado ao exame, libera o resultado ao paciente **sem a revisão da médica**, só nos tipos de exame marcados com "Liberação automática". Vem desligado; ligar exige o ok do responsável | 1 (script) | alto |
 | [estoque-avisos](./times/estoque-avisos/) | Todo dia útil de manhã, avisa os papéis escolhidos pela clínica sobre lote vencido ou perto de vencer, saldo abaixo do mínimo do local e consignado perto do prazo, num único resumo e sem aviso repetido; abre uma tarefa de reposição por produto e local abaixo do mínimo; e toda semana manda por e-mail a cada fornecedor do consignado o que foi usado e aguarda reposição (identificação mínima do paciente) | 3 (script) | alto |
+| [tcle-concluido-aviso](./times/tcle-concluido-aviso/) | Quando o TCLE de uma venda fica completo, mostra um cartão na tela do papel escolhido (padrão: médico) com o botão para abrir o termo na venda (snippet; entra desligado) | 1 (script) | baixo |
 
 Cada pasta tem o `manifest.json` (para importar) e um `README.md` (o que faz, o que pede, o risco).
 

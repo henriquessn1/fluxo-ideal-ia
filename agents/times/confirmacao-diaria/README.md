@@ -10,7 +10,7 @@ agendamento. Os dois se complementam: este **convida**, aquele **recebe**.
 
 | Gatilho | Comportamento |
 |---|---|
-| `cron` (1×/dia) | lista os agendamentos **não confirmados** de hoje+amanhã → monta 1 destinatário por agendamento (levando o vínculo do agendamento) → dispara a campanha com o template de confirmação |
+| `cron` (1×/dia, às 9h de `America/Sao_Paulo`) | lista os agendamentos **não confirmados** de hoje+amanhã → monta 1 destinatário por agendamento (levando o vínculo do agendamento) → dispara a campanha com o template de confirmação |
 
 - **Quem entra:** agendamento **público**, ainda **não confirmado** (nem pela recepção, nem pelo
   paciente) e sem recusa, fora dos status terminais (`Cancelado`/`Falta`/…).
@@ -52,6 +52,14 @@ não lê prontuário; age sozinho no horário configurado).
 3. Ajuste, se quiser, a **hora do disparo** (o `cron`) e o `min_lead_minutos`.
 
 > **Atenção ao ligar:**
-> - **Hora do cron** é avaliada no fuso do agendador — confira se `0 12` corresponde às 9h locais.
+> - **Hora do disparo:** o gatilho traz o fuso (`0 9 * * *` em `America/Sao_Paulo` = 9h de Brasília).
+>   Para mudar a hora, troque o `cron` e mantenha o `tz`: sem `tz`, a expressão é lida em UTC.
+> - **Reimporte longe da hora do disparo:** trocar o gatilho bem na hora dele pode fazer o envio do dia sair duas
+>   vezes ou não sair. Reimporte fora da janela das 9h e, no dia seguinte, confira que houve um envio só.
 > - **Não duplicar:** se a clínica já envia confirmação por consulta (véspera), decida qual fica —
 >   este time é a varredura diária em lote (rede de segurança), não some com a outra automaticamente.
+
+## Versões
+| Versão | O que mudou |
+|---|---|
+| **1.7** | O gatilho passa a dizer o fuso: `0 9 * * *` em `America/Sao_Paulo`. A hora do envio não muda (antes era `0 12 * * *` sem fuso, lido em UTC, que também dá 9h de Brasília). Reimportar mantém o liga/desliga da clínica e traz a hora do manifesto: quem tinha trocado a hora na Central confere depois |

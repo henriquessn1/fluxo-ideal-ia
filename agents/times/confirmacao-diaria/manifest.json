@@ -1,6 +1,6 @@
 {
   "chave": "confirmacao-diaria",
-  "versao": "1.6",
+  "versao": "1.7",
   "nome": "Confirmação diária",
   "descricao": "Uma vez por dia, convida pelo WhatsApp quem ainda não confirmou a consulta de hoje ou de amanhã.",
   "escopo": "por-tenant",
@@ -25,7 +25,8 @@
       ],
       "triggers": [
         {
-          "cron": "0 12 * * *",
+          "cron": "0 9 * * *",
+          "tz": "America/Sao_Paulo",
           "enabled": true
         }
       ],

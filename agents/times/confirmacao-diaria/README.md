@@ -54,6 +54,8 @@ não lê prontuário; age sozinho no horário configurado).
 > **Atenção ao ligar:**
 > - **Hora do disparo:** o gatilho traz o fuso (`0 9 * * *` em `America/Sao_Paulo` = 9h de Brasília).
 >   Para mudar a hora, troque o `cron` e mantenha o `tz`: sem `tz`, a expressão é lida em UTC.
+> - **Reimporte longe da hora do disparo:** trocar o gatilho bem na hora dele pode fazer o envio do dia sair duas
+>   vezes ou não sair. Reimporte fora da janela das 9h e, no dia seguinte, confira que houve um envio só.
 > - **Não duplicar:** se a clínica já envia confirmação por consulta (véspera), decida qual fica —
 >   este time é a varredura diária em lote (rede de segurança), não some com a outra automaticamente.
 

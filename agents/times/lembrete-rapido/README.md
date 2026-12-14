@@ -25,10 +25,15 @@ Substitui o lembrete rápido que hoje mora no orquestrador ([fluxo-ideal#788](ht
     melhor não mandar do que mandar "2h antes" a 20 minutos da consulta.
 - **Canal (desde a 1.1):** o pedido vai à mensageria no modo **canal preferido**. Ela manda o aviso do app
   quando o paciente tem o app com os avisos ligados e a opção da clínica **"Lembretes pelo app primeiro"** está
-  ligada (padrão). Sem app, com a opção desligada ou se o aviso não chegar a nenhum aparelho, segue o `canal`
-  configurado (WhatsApp) na hora; sem WhatsApp possível, vale a ordem de preferência do paciente entre os canais
-  que o modelo permite. O aviso do app tem texto fixo, sem nome nem horário (a tela bloqueada é vista por
-  outros); o detalhe abre no portal.
+  ligada (padrão). Sem app, com a opção desligada ou com o aviso **recusado em todos os aparelhos**, segue o
+  `canal` configurado (WhatsApp) na hora; sem WhatsApp possível, vale a ordem de preferência do paciente entre
+  os canais que o modelo permite. Se o WhatsApp falhar depois de enviado, o lembrete pode sair por e-mail,
+  quando o modelo da clínica permite e-mail (na 1.0 não havia essa segunda tentativa). O aviso do app tem texto
+  fixo, sem nome nem horário (a tela bloqueada é vista por outros); o detalhe abre no portal.
+  - ⚠️ **Aviso aceito = entregue.** Basta o serviço de push aceitar o aviso em um aparelho para não haver
+    WhatsApp. O aviso do lembrete rápido vale 15 minutos: com o celular desligado ou sem rede nesse tempo, o
+    paciente não recebe nada. Quem preferir garantir o WhatsApp usa `modo_entrega` `force_channel` ou desliga a
+    opção da clínica.
 - **Sem duplicar:** cada envio leva a chave `lembrete_rapido:<agendamento>:<início em UTC>`. Rodar de novo devolve
   `deduplicado`; **reagendar** muda o início e gera um lembrete novo; **cancelar** antes do envio não envia.
 - **Falha aparece:** se listar falhar, ou o envio voltar com erro (ex.: template ausente) ou com status fora de

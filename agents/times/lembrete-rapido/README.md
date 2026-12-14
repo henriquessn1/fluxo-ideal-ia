@@ -1,7 +1,8 @@
-# lembrete-rapido — lembrete pelo WhatsApp ~2h antes do agendamento
+# lembrete-rapido — lembrete ~2h antes do agendamento (app ou WhatsApp)
 
-Time de **1 agente `script`** (perfil `mensageiro`) que, **a cada 15 minutos**, manda um lembrete pelo
-WhatsApp para os agendamentos cujo horário de envio já chegou:
+Time de **1 agente `script`** (perfil `mensageiro`) que, **a cada 15 minutos**, manda um lembrete para os
+agendamentos cujo horário de envio já chegou, pelo **canal preferido do paciente** (versão 1.1): o **aviso do
+app** quando ele tem o app da clínica com os avisos ligados, senão o **WhatsApp**, como antes:
 
 > "Olá, Maria! Lembrete: seu agendamento com Dra. Beatriz é hoje, às 15:30. Até já!"
 
@@ -22,6 +23,17 @@ Substitui o lembrete rápido que hoje mora no orquestrador ([fluxo-ideal#788](ht
   - **marcado em cima da hora** — criado depois do horário de envio (já dentro das 2h);
   - **atrasado** — passou mais de `atraso_max_minutos` do horário de envio (ex.: o agente ficou parado):
     melhor não mandar do que mandar "2h antes" a 20 minutos da consulta.
+- **Canal (desde a 1.1):** o pedido vai à mensageria no modo **canal preferido**. Ela manda o aviso do app
+  quando o paciente tem o app com os avisos ligados e a opção da clínica **"Lembretes pelo app primeiro"** está
+  ligada (padrão). Sem app, com a opção desligada ou com o aviso **recusado em todos os aparelhos**, segue o
+  `canal` configurado (WhatsApp) na hora; sem WhatsApp possível, vale a ordem de preferência do paciente entre
+  os canais que o modelo permite. Se o WhatsApp falhar depois de enviado, o lembrete pode sair por e-mail,
+  quando o modelo da clínica permite e-mail (na 1.0 não havia essa segunda tentativa). O aviso do app tem texto
+  fixo, sem nome nem horário (a tela bloqueada é vista por outros); o detalhe abre no portal.
+  - ⚠️ **Aviso aceito = entregue.** Basta o serviço de push aceitar o aviso em um aparelho para não haver
+    WhatsApp. O aviso do lembrete rápido vale 15 minutos: com o celular desligado ou sem rede nesse tempo, o
+    paciente não recebe nada. Quem preferir garantir o WhatsApp usa `modo_entrega` `force_channel` ou desliga a
+    opção da clínica.
 - **Sem duplicar:** cada envio leva a chave `lembrete_rapido:<agendamento>:<início em UTC>`. Rodar de novo devolve
   `deduplicado`; **reagendar** muda o início e gera um lembrete novo; **cancelar** antes do envio não envia.
 - **Falha aparece:** se listar falhar, ou o envio voltar com erro (ex.: template ausente) ou com status fora de
@@ -47,7 +59,9 @@ privado na instalação. **Risco: médio** (envia mensagem ao paciente; não lê
 ## Config editável por clínica (sem redeploy)
 
 - `template` (`lembrete_rapido`): template da mensageria (precisa do HSM **aprovado** e vinculado).
-- `canal` (`whatsapp`).
+- `modo_entrega` (`canal_preferido`): aviso do app primeiro, quando houver. `force_channel` volta ao
+  comportamento da 1.0 (só o `canal`, sem app e sem outro canal).
+- `canal` (`whatsapp`): o canal de hoje, tentado quando não há aviso do app.
 - `antecedencia_minutos` (`120`): quanto antes do início mandar.
 - `hora_minima` (`8`): nunca mandar antes desta hora (fuso da clínica).
 - `atraso_max_minutos` (`60`): até quanto depois do horário de envio ainda vale mandar.

@@ -1,6 +1,6 @@
 {
   "chave": "estoque-avisos",
-  "versao": "1.1",
+  "versao": "1.2",
   "nome": "Avisos do estoque",
   "descricao": "Avisa a equipe sobre validade, mínimo e prazo do consignado, abre a tarefa de reposição do que caiu abaixo do mínimo e manda ao fornecedor do consignado o relatório do que foi usado.",
   "escopo": "por-tenant",
@@ -9,6 +9,7 @@
       "nome": "botfn-estoque-avisos",
       "grants": [
         "estoque:ler",
+        "estoque:avisar",
         "notificacao:enviar",
         "notificacao:broadcast"
       ]
@@ -17,6 +18,7 @@
       "nome": "botfn-estoque-reposicao",
       "grants": [
         "estoque:ler",
+        "estoque:avisar",
         "tarefas:criar"
       ]
     },

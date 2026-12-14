@@ -114,14 +114,18 @@ e-mail do fornecedor nem a identificação do paciente.
 
 | Papel (service-account) | Grants | Para quê |
 |---|---|---|
-| `botfn-estoque-avisos` | `estoque:ler`, `notificacao:enviar`, `notificacao:broadcast` | ler os alertas, avisar os papéis (ou todos, com "Avisar toda a equipe conectada") e marcar o que foi avisado |
-| `botfn-estoque-reposicao` | `estoque:ler`, `tarefas:criar` | ler os alertas abaixo do mínimo sem tarefa, abrir a tarefa e marcar o alerta (a marca não muda o estoque) |
+| `botfn-estoque-avisos` | `estoque:ler`, `estoque:avisar`, `notificacao:enviar`, `notificacao:broadcast` | ler os alertas, avisar os papéis (ou todos, com "Avisar toda a equipe conectada") e marcar o que foi avisado |
+| `botfn-estoque-reposicao` | `estoque:ler`, `estoque:avisar`, `tarefas:criar` | ler os alertas abaixo do mínimo sem tarefa, abrir a tarefa e marcar o alerta (a marca não muda o estoque) |
 | `botfn-estoque-relatorio` | `estoque:consignado`, `fornecedor:list`, `mensageria_mensagem:enviar_intencao`, `notificacao:enviar` | ler o consumo do consignado, ler o e-mail do fornecedor, enviar o e-mail e avisar a gestão |
 
 As ações citam as capabilities `estoque.listar_alertas`, `estoque.marcar_alertas_avisados`,
 `estoque.listar_alertas_sem_tarefa`, `estoque.consumo_consignado_aguardando`, `financeiro.obter_fornecedor`,
 `tarefas.criar`, `mensageria.enviar_intencao`, `notificacao.notificar_grupo` e `notificacao.notificar`. O endereço
 real é resolvido em privado na instalação.
+
+> **1.2:** `estoque:avisar` entrou nos dois primeiros papéis. Sem ela, a marca "avisado" / "com tarefa" é
+> recusada: o resumo se repete a cada dia útil e a reposição abre a mesma tarefa de novo. Quem instalou a 1.1
+> reimporta a 1.2 (ou concede `estoque:avisar` aos dois service-accounts).
 
 ## Cartão de risco: **alto** (por causa do relatório ao fornecedor)
 

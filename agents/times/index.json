@@ -115,8 +115,8 @@
     {
       "chave": "lembrete-rapido",
       "nome": "Lembrete rápido",
-      "descricao": "Manda pelo WhatsApp um lembrete cerca de 2h antes do agendamento (nunca antes das 8h).",
-      "versao": "1.0",
+      "descricao": "Manda um lembrete cerca de 2h antes do agendamento (nunca antes das 8h): pelo aviso do app quando o paciente tem o app com avisos ligados, senão pelo WhatsApp.",
+      "versao": "1.1",
       "agentes": 1,
       "tipos": [
         "script"

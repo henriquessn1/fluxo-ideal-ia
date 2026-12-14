@@ -3,8 +3,8 @@ name: secretaria
 description: O papel de recepção do Fluxo Ideal — cadastrar e encontrar pacientes, agendar/remarcar/cancelar, ler a agenda do dia e a disponibilidade de horários, e acompanhar o histórico de relacionamento. Use para "quem é esse paciente?", "tem horário quinta?", "marca o retorno da Maria", "quem faltou hoje?".
 audience: [ia, humano]
 depends_on: [cadastro-paciente, agenda, conversas]
-version: 0.11.1
-updated: 2026-12-01
+version: 0.12.0
+updated: 2026-12-13
 ---
 
 # Secretária
@@ -190,6 +190,10 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   (e um agendamento sem venda dá problema no check-in, na tela e na cobrança). Não sabe qual é? Pergunte
   ou busque no catálogo de procedimentos. Ela **pré-valida** se o profissional atende aquilo naquele
   lugar antes de gravar; se não puder, avisa **sem criar**. Trata os três casos de retorno.
+  **Informe também o canal por onde o paciente pediu**, quando souber: o pedido veio numa conversa de
+  WhatsApp, o paciente ligou, está no balcão, marcou pelo site, mandou e-mail. Não sabe? **Não informe
+  nem chute**: o agendamento fica registrado como feito pelo assistente. O canal alimenta o painel de
+  agendamentos por canal da clínica; um canal errado distorce esse número.
 - Remarcar (trocar data/hora, e opcionalmente profissional) → ferramenta de remarcação. **Não é
   reversível de graça** (conta reagendamento) — confirme com o usuário.
 - Confirmar / registrar chegada / registrar falta / finalizar → ferramenta de mudança de estado.
@@ -266,8 +270,8 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
 2. **Definir o profissional**: se o usuário não disse, ou o procedimento exige alguém habilitado,
    use as **opções de profissional** para descobrir quem faz e onde.
 3. **Achar horário**: disponibilidade de slots (ou a agenda do dia) para o profissional escolhido.
-4. **Marcar**: criar o agendamento no slot. A ferramenta pré-valida a habilitação; se falhar, ela
-   diz o porquê e não grava.
+4. **Marcar**: criar o agendamento no slot, com o **canal** do pedido quando você souber. A ferramenta
+   pré-valida a habilitação; se falhar, ela diz o porquê e não grava.
 5. Se for **retorno**, reconheça qual dos três casos é (pendência aberta / atendimento anterior
    desta clínica / outra clínica) e siga a orientação da ferramenta de agendar.
 

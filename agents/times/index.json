@@ -24,6 +24,17 @@
       "manifesto": "agents/times/aprovacao-desconto-avisos/manifest.json"
     },
     {
+      "chave": "bloqueio-pedido-remocao-avisos",
+      "nome": "Pedido de remoção de bloqueio",
+      "descricao": "Avisa quem pode atender quando alguém pede para remover um bloqueio da agenda e conta o desfecho a quem pediu.",
+      "versao": "1.0",
+      "agentes": 2,
+      "tipos": [
+        "script"
+      ],
+      "manifesto": "agents/times/bloqueio-pedido-remocao-avisos/manifest.json"
+    },
+    {
       "chave": "briefing",
       "nome": "Briefing do atendimento",
       "descricao": "Monta o cartão de contexto do paciente para a equipe ler antes do atendimento.",

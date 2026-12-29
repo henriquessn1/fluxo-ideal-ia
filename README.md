@@ -78,6 +78,7 @@ privilégio). Detalhes e charter em [`agents/README.md`](agents/README.md).
 | [tcle-concluido-aviso](agents/times/tcle-concluido-aviso/) | Cartão na tela do papel escolhido quando o TCLE de uma venda fica completo, com o botão para abrir o termo | 1 (script) | baixo |
 | [aniversario-atendimento](agents/times/aniversario-atendimento/) | Selo "Aniversário hoje" e mensagem de parabéns pronta ao abrir o atendimento no dia do aniversário do paciente | 1 (script) | médio |
 | [whatsapp-orcamento](agents/times/whatsapp-orcamento/) | Botão para a conversa com o paciente ao abrir o orçamento | 1 (script) | baixo |
+| [bloqueio-pedido-remocao-avisos](agents/times/bloqueio-pedido-remocao-avisos/) | Quando alguém pede para remover um bloqueio da agenda, avisa na tela quem criou o bloqueio, o dono da agenda e o papel escolhido (padrão: administrador); no desfecho, fecha o aviso e conta a quem pediu | 2 (script) | baixo |
 
 > Estes são os times **oficiais/verificados**. Um tier aberto a **terceiros/não-verificados** (com
 > assinatura e travas próprias) ainda não está habilitado.

@@ -9,7 +9,7 @@ desfecho a quem pediu.
 | Agente | Gatilho | Comportamento |
 |---|---|---|
 | `bloqueio_remocao_pedido_aviso` | evento `agendamento.bloqueio_remocao_pedida` | lê o nome de quem pediu → mostra a janela de aviso a quem criou o bloqueio, ao dono da agenda e ao papel escolhido |
-| `bloqueio_remocao_desfecho_aviso` | evento `agendamento.bloqueio_remocao_resolvida` | fecha o aviso do pedido para todos → avisa quem pediu |
+| `bloqueio_remocao_desfecho_aviso` | evento `agendamento.bloqueio_remocao_resolvida` | fecha o aviso do pedido para todos → avisa quem pediu, no canto da tela |
 
 ```text
 ┌──────────────────────────────────────────────────┐
@@ -30,7 +30,9 @@ desfecho a quem pediu.
   fecham juntos no desfecho.
 - **Sem criador e sem dono** (bloqueio antigo ou só de sala): avisa só o papel.
 - **O motivo não aparece no aviso**, nem o do pedido nem o da recusa: ele é lido na janela do bloqueio.
-- **Evento repetido não repete o aviso do pedido.**
+- **O desfecho não cobre a tela** de quem pediu: aparece no canto e fica até a pessoa fechar (vence em 7 dias). Quem
+  estava fora vê ao entrar.
+- **Evento repetido não repete o aviso**, nem o do pedido nem o do desfecho.
 - **Falha visível:** se um aviso não puder ser mostrado, a execução fica com `acao_bloqueada` e a etapa.
 
 O que quem pediu lê no desfecho:
@@ -46,8 +48,7 @@ O que quem pediu lê no desfecho:
 
 | Papel (service-account) | Grants | Para quê |
 |---|---|---|
-| `botfn-bloqueio-pedido-remocao` | `notificacao:emitir_ui` | mostrar e fechar o aviso do pedido |
-| | `notificacao:enviar` | avisar quem pediu |
+| `botfn-bloqueio-pedido-remocao` | `notificacao:emitir_ui` | mostrar e fechar o aviso do pedido; avisar quem pediu |
 | | `usuario:read_nome` | nome de quem pediu (sem ele, o aviso diz "Uma pessoa da equipe") |
 
 Os dois agentes usam o **mesmo papel**: a plataforma só deixa fechar o aviso que o próprio time emitiu.
@@ -67,6 +68,7 @@ Os dois agentes usam o **mesmo papel**: a plataforma só deixa fechar o aviso qu
 | agendamento | release 2026.12.5 | publicar os dois eventos do pedido |
 | notification-center | release 2026.12.5 | aceitar a pessoa pelo identificador do login (`user_sub`) |
 | websocket-server | release 2026.12.5 | entregar na hora pelo identificador do login |
+| Central | release com o aviso que fica na tela (fluxo-ideal-central#3774) | sem ela, o desfecho some sozinho |
 | agentes | **0.3.131** | versão em que o time foi simulado |
 
 > ⚠️ Com o notification-center anterior, o aviso a quem criou, ao dono e a quem pediu é recusado: só o papel recebe.
@@ -76,7 +78,7 @@ Os dois agentes usam o **mesmo papel**: a plataforma só deixa fechar o aviso qu
 1. Confira as versões acima e se a clínica usa a **remoção restrita de bloqueios** (`bloqueio_remocao_restrita`). Sem
    ela não há pedido, e o time fica parado.
 2. Importe este `manifest.json` e escolha o papel que vê o aviso.
-3. Conceda ao service-account `botfn-bloqueio-pedido-remocao` os três grants.
+3. Conceda ao service-account `botfn-bloqueio-pedido-remocao` os dois grants.
 4. Confira se os dois agentes estão ligados.
 5. Faça um pedido de teste e confira a execução: `avisados` com `criador`, `dono` e `papel` (os que existirem). Recuse o
    pedido e confira `fechado: true` e `avisado: true`.

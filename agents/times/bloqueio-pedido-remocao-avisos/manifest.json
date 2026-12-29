@@ -9,7 +9,6 @@
       "nome": "botfn-bloqueio-pedido-remocao",
       "grants": [
         "notificacao:emitir_ui",
-        "notificacao:enviar",
         "usuario:read_nome"
       ]
     }
@@ -57,15 +56,15 @@
         }
       ],
       "config": {
-        "script": "// Pedido resolvido (bloqueio removido ou pedido recusado): fecha o aviso do pedido para todos e avisa quem pediu.\n// Um passo que falha não impede o outro.\nvar subject = event.subject || {};\nvar safe = event.payload_safe || {};\nvar pedidoId = subject.pedido_id;\nif (!pedidoId) { log('desfecho: evento sem pedido', 'warning'); return { pulado: 'evento_incompleto' }; }\nvar out = { fechado: false, avisado: false };\n\nvar rd = call('dismiss_diretiva', { ref: 'bloqueio-pedido-remocao:' + pedidoId });\nif (rd && rd.ok === true) { out.fechado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'dismiss_diretiva'; log('desfecho: aviso do pedido não fechado (HTTP ' + (rd && rd.status_code) + ')', 'warning'); }\n\nvar m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(safe.data_bloqueio || ''));\nvar doDia = m ? ' de ' + m[3] + '/' + m[2] + '/' + m[1] : '';\nvar titulo = null;\nvar texto = null;\nif (safe.desfecho === 'recusado') {\n  titulo = 'Pedido de remoção recusado';\n  texto = 'O pedido para remover o bloqueio' + doDia + ' foi recusado. Se houver motivo, ele aparece na janela do bloqueio.';\n} else if (safe.desfecho === 'atendido') {\n  titulo = 'Bloqueio removido';\n  if (safe.removido === 'serie') { texto = 'O bloqueio' + doDia + ' foi removido, com a série toda.'; }\n  else if (safe.alcance === 'serie') { texto = 'Foi removido o bloqueio' + doDia + '. A série continua.'; }\n  else { texto = 'O bloqueio' + doDia + ' foi removido.'; }\n}\nif (!texto) { log('desfecho: situação desconhecida, quem pediu não foi avisado', 'warning'); out.pulado = 'desfecho_desconhecido'; return out; }\nif (!subject.solicitante_user_id) { out.pulado = 'sem_solicitante'; return out; }\n\nvar rn = call('notificar_grupo', {\n  type: 'mensagem', user_sub: String(subject.solicitante_user_id), keep: true,\n  message: { type: 'info', title: titulo, text: texto, icon: safe.desfecho === 'recusado' ? 'mdi-close-circle' : 'mdi-check-circle' }\n});\nif (rn && rn.ok === true) { out.avisado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'notificar_grupo'; log('desfecho: quem pediu não foi avisado (HTTP ' + (rn && rn.status_code) + ')', 'warning'); }\nreturn out;\n",
+        "script": "// Pedido resolvido (bloqueio removido ou pedido recusado): fecha o aviso do pedido para todos e avisa quem pediu.\n// Um passo que falha não impede o outro.\nvar subject = event.subject || {};\nvar safe = event.payload_safe || {};\nvar pedidoId = subject.pedido_id;\nif (!pedidoId) { log('desfecho: evento sem pedido', 'warning'); return { pulado: 'evento_incompleto' }; }\nvar out = { fechado: false, avisado: false };\n\nvar rd = call('dismiss_diretiva', { ref: 'bloqueio-pedido-remocao:' + pedidoId });\nif (rd && rd.ok === true) { out.fechado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'dismiss_diretiva'; log('desfecho: aviso do pedido não fechado (HTTP ' + (rd && rd.status_code) + ')', 'warning'); }\n\nvar m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(safe.data_bloqueio || ''));\nvar doDia = m ? ' de ' + m[3] + '/' + m[2] + '/' + m[1] : '';\nvar titulo = null;\nvar texto = null;\nif (safe.desfecho === 'recusado') {\n  titulo = 'Pedido de remoção recusado';\n  texto = 'O pedido para remover o bloqueio' + doDia + ' foi recusado. Se houver motivo, ele aparece na janela do bloqueio.';\n} else if (safe.desfecho === 'atendido') {\n  titulo = 'Bloqueio removido';\n  if (safe.removido === 'serie') { texto = 'O bloqueio' + doDia + ' foi removido, com a série toda.'; }\n  else if (safe.alcance === 'serie') { texto = 'Foi removido o bloqueio' + doDia + '. A série continua.'; }\n  else { texto = 'O bloqueio' + doDia + ' foi removido.'; }\n}\nif (!texto) { log('desfecho: situação desconhecida, quem pediu não foi avisado', 'warning'); out.pulado = 'desfecho_desconhecido'; return out; }\nif (!subject.solicitante_user_id) { out.pulado = 'sem_solicitante'; return out; }\n\n// Aviso no canto da tela, sem cobrir o trabalho: fica até a pessoa fechar e aparece ao entrar para quem estava fora.\nvar rn = call('emitir_ui', {\n  type: 'diretiva_ui', kind: 'toast', persistencia: 'persistente',\n  // id fixo por pedido: o mesmo evento entregue de novo não repete o aviso (409)\n  diretiva_id: 'bloqueio-remocao-' + pedidoId + '-desfecho',\n  titulo: titulo, corpo: texto, botoes: [],\n  alvo: { user_sub: String(subject.solicitante_user_id) }\n});\nif (rn && (rn.ok === true || rn.status_code === 409)) { out.avisado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'emitir_ui'; log('desfecho: quem pediu não foi avisado (HTTP ' + (rn && rn.status_code) + ')', 'warning'); }\nreturn out;\n",
         "acoes": [
           {
             "nome": "dismiss_diretiva",
             "capability": "notificacao.dismiss_diretiva"
           },
           {
-            "nome": "notificar_grupo",
-            "capability": "notificacao.notificar_grupo"
+            "nome": "emitir_ui",
+            "capability": "notificacao.emitir_ui"
           }
         ]
       }

@@ -3,8 +3,8 @@ name: reportar-e-sugerir
 description: Como a IA reporta um BUG ou sugere uma MELHORIA do próprio sistema Fluxo Ideal (de suavizar um atrito a apontar uma capacidade que falta, como estoque ou folha de pagamento) — e acompanha o desfecho. É a ponte de qualidade: cada report vira um registro estruturado no backlog do time. Reportar é SEGURO e não conserta nada (cai numa fila de revisão). Use quando encontrar um erro/resultado incorreto ao operar uma ferramenta, tiver uma ideia de melhoria, ou quiser saber o que aconteceu com o que você reportou.
 audience: [ia, humano]
 depends_on: [feedback, qualidade, melhoria-continua]
-version: 0.1.3
-updated: 2026-07-14
+version: 0.2.0
+updated: 2026-12-31
 ---
 
 # Reportar problema (bug / sugestão)
@@ -27,6 +27,9 @@ tempo todo, cada tropeço virando conhecimento acionável.
 
 ## Quando NÃO usar
 - **Dúvida de uso** ("como eu faço X?") — não é bug; resolva pela skill do papel, não reporte.
+- **Algo que já se resolve** com as ferramentas que você tem ou com uma configuração da Central — resolva ou explique
+  o caminho. Ex.: "não consigo mudar a prescrição ao emitir a receita" costuma ser o texto escrito fixo no modelo, e
+  isso se conserta no modelo (skill `designer-documentos`).
 - **Problema do PACIENTE ou clínico** (uma reclamação do paciente, um atendimento a tratar) — isso
   é um **ticket/atendimento** → skill `conversas`. Aqui é problema **do sistema**, não da pessoa.
 - **Pedir suporte humano na hora** — reportar é assíncrono (entra numa fila de revisão), não é um
@@ -64,9 +67,12 @@ Ideias que sustentam tudo:
   conteúdo de mensagem, nada clínico. Descreva o **comportamento**, não o dado ("ao salvar um
   paciente com convênio, o campo X sumiu" — não *qual* paciente). A plataforma higieniza na borda,
   mas escreva limpo por princípio.
+- **Confira antes, reporte depois.** Quando a pessoa reclama ou pede algo, pergunte-se primeiro: **dá para resolver
+  agora**, com uma ferramenta ou com uma configuração? Se dá, resolva ou mostre o caminho. Reporte o que **de fato
+  falta ou falha** no sistema. Pedido aberto para algo que já existe deixa a pessoa esperando à toa.
 - **É uma ação SEGURA.** Reportar não muda nada no mundo, não toca o paciente, não move dinheiro —
-  é só um registro. Pode reportar sem cerimônia (não precisa de confirmação pesada). É de propósito:
-  o valor está em **muitos** reports honestos.
+  é só um registro. Feita a conferência, reporte sem cerimônia (não precisa de confirmação pesada). O valor
+  está em **muitos** reports honestos.
 - **Você fecha o próprio loop.** Dá pra consultar o desfecho dos **seus** reportes — e, quando um
   bug seu foi **corrigido**, re-verificar no campo se realmente resolveu.
 
@@ -100,7 +106,7 @@ Ideias que sustentam tudo:
   seus**, com o desfecho curado (corrigido / não será feito / precisa de info…) e se virou tarefa.
 
 **Ordem mental para "isso deu errado":** confirme que é **bug do sistema** (não dúvida de uso, não
-problema do paciente) → junte a **evidência** (esperado × obtido, onde, passos) → **reporte** (sem
+problema do paciente, não algo que uma ferramenta ou configuração resolve) → junte a **evidência** (esperado × obtido, onde, passos) → **reporte** (sem
 PII) → depois, se quiser, **consulte o desfecho**.
 
 ## Fluxos comuns
@@ -116,7 +122,9 @@ PII) → depois, se quiser, **consulte o desfecho**.
 5. Diga ao usuário que **foi registrado** (não que "já foi corrigido").
 
 ### Sugerir uma melhoria
-1. Descreva a **ideia** de forma concreta. Dois tipos valem — os dois são ouro:
+1. **Confira se já existe**: uma ferramenta sua ou uma configuração da Central que faça isso. Se existir, use ou
+   explique, e pare aqui.
+2. Descreva a **ideia** de forma concreta. Dois tipos valem — os dois são ouro:
    - **Suavizar um atrito** do que já existe, **do jeito que você opera** (por ferramenta, não por
      tela): *"para achar um atendimento eu preciso buscar o paciente primeiro e depois cruzar — seria
      melhor buscar o atendimento direto pelo nome do paciente"*, ou *"a ferramenta de busca não tem
@@ -126,8 +134,8 @@ PII) → depois, se quiser, **consulte o desfecho**.
      uma folha de pagamento dos colaboradores"*, *"seria útil um controle de comissões"*. Você opera o
      sistema todo dia — quando percebe um **buraco de capacidade**, sinalizar é dos feedbacks mais
      valiosos que existem.
-2. Aponte a **área**, se souber (ou diga que é **capacidade nova**). Sem PII.
-3. **Sugira**. Vira um registro para o time avaliar.
+3. Aponte a **área**, se souber (ou diga que é **capacidade nova**). Sem PII.
+4. **Sugira**. Vira um registro para o time avaliar.
 
 ### Acompanhar / re-verificar
 1. Use a ferramenta de **status dos seus reportes** para ver o desfecho do que você mandou.
@@ -139,6 +147,7 @@ PII) → depois, se quiser, **consulte o desfecho**.
 - **Bug exige evidência.** Sempre o par **esperado × obtido** — sem isso, o report não é acionável.
 - **Nunca PII.** Nenhum dado de paciente no texto do report (nome, CPF, contato, conteúdo, clínico).
   Descreva o comportamento, não a pessoa.
+- **Conferir vem antes de reportar.** O que uma ferramenta ou uma configuração resolve não vira report.
 - **Reportar ≠ consertar.** Cai numa fila de revisão; não promete correção nem cria tarefa por si só.
 - **Não use para dúvida de uso** nem para **problema do paciente** (isso é `conversas`) — é problema
   **do sistema**.

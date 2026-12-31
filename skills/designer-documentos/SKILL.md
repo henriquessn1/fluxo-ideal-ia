@@ -3,8 +3,8 @@ name: designer-documentos
 description: O sistema de documentos do Fluxo Ideal — como se desenha, versiona, previsualiza e publica o MODELO de um documento (receita, atestado, laudo, orçamento, TCLE…) e como esses modelos viram documentos gerados por paciente. Cobre BLOCOS REUTILIZÁVEIS (cabeçalho/rodapé/assinatura/cláusula incluídos em vários modelos — sempre reaproveitar em vez de duplicar HTML), nascer um corpo do zero (inclusive migrar DOCX→HTML, herdando as habilitações do legado pra o documento não sumir do picker), GERIR HABILITAÇÕES (quem pode emitir cada documento) e os TEMPLATES DE TERMOS (o texto legal versionado de aceite/intercorrências/itens não inclusos/TCLE que entra nos orçamentos) — o CONTEÚDO, distinto da fôrma HTML. Use para entender "como esse documento fica", para criar/editar/publicar um template com segurança, reaproveitar blocos e redigir/versionar os termos.
 audience: [ia, humano]
 depends_on: [documentos-clinicos, templates, catalogo-documentos, termos-orcamento]
-version: 0.10.0
-updated: 2026-11-25
+version: 0.11.0
+updated: 2026-12-31
 ---
 
 # Designer de Documentos
@@ -110,6 +110,12 @@ Algumas ideias sustentam tudo:
   um documento, transforme-o num bloco e inclua-o — nunca duplique.** Ao **inspecionar as variáveis** de um
   modelo, as variáveis dos blocos incluídos **vêm junto** (o sistema resolve o bloco publicado ao renderizar).
 
+- **O que muda de paciente para paciente vai em campo, não no texto.** Há dois jeitos de pôr um texto num modelo.
+  **Texto fixo** no corpo sai igual em toda emissão, e quem emite **não consegue alterar**. **Campo que abre
+  preenchido** já vem com o texto padrão, e quem emite altera quando precisa. A prescrição de uma receita, a posologia,
+  um prazo, uma orientação vão em **campo**. Texto fixo é só para o que **nunca muda** (o cabeçalho, uma cláusula). Na
+  dúvida, pergunte: "você vai querer mudar isso para algum paciente?".
+
 **Distinção digital × impresso:** um vínculo pode ter um modelo para a via **digital** e outro para a
 **impressa**. São dois templates para o mesmo tipo, escolhidos conforme a saída.
 
@@ -124,6 +130,11 @@ Algumas ideias sustentam tudo:
   seleção, etc.), **obrigatoriedade**, **grupo** (é o grupo que separa, por ex., a *observação do paciente*
   da *observação da empresa*) e **opções** quando é seleção. Esse contrato de tela é **rico e pertence à
   interface** — a plataforma o guarda **como está**, sem simplificar; a tela de emissão **já o renderiza**.
+- **Valor inicial**: o texto com que um campo **abre preenchido** na emissão. Quem emite pode alterar.
+- **Campo travado**: campo que a pessoa **vê e não altera** na emissão. Use só quando ela pedir isso.
+- **Resumo da emissão**: o que o sistema diz que a pessoa **vai poder alterar** ao emitir, o que fica travado e os
+  avisos (ex.: um campo que o modelo não usa: o que for digitado nele **não sai** no documento). As ferramentas de
+  rascunho, simulação e publicação o devolvem.
 - **Vínculo tipo↔template**: a ligação que diz "este tipo usa **este** modelo" (digital e/ou impresso) com
   **esta** estrutura de dados. É o que torna um tipo realmente emissível quando **ativo**.
 - **Ativo/inativo**: um recurso do catálogo só entra na geração real quando **ativado**; nasce inativo.
@@ -298,7 +309,10 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
   O nome, o CRM/RQE e a assinatura do profissional **não** se passam na prévia: ela sempre mostra os de
   exemplo (**"Dra. Médica Exemplo · CRM/SC 00000 · RQE 0000"**). No documento real eles saem do
   **cadastro do profissional do documento** (o do atendimento), nunca do login.
-- **Publicar a versão oficial** → ferramenta que **publica**. Alcance amplo → **exige confirmação humana**.
+- **Publicar a versão oficial** → ferramenta que **publica**. Alcance amplo → **exige confirmação humana**. **Antes de
+  publicar**, diga à pessoa, com o resumo da emissão, **o que ela vai poder alterar**, o que fica fixo e os avisos. Se o
+  que ela quer mudar ficou no texto fixo, transforme em campo primeiro. A publicação é recusada quando o corpo usa uma
+  variável que a estrutura de dados não tem; a recusa diz qual falta.
 
 **Validação por QR na receita (ligar/desligar em lote)**
 - **Ligar/desligar a validação por QR** — o QR próprio da clínica na receita — em **lote** ou em
@@ -402,7 +416,8 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
 3. **Crie um rascunho** com a mudança (upsert de conteúdo, em pré-visualização primeiro; depois grave).
    Se for editar uma versão **publicada**, não dá — **crie um rascunho novo**.
 4. **Simule** o rascunho com dados fictícios e **confira o render**.
-5. **Publique** a versão (confirmação humana). A partir daí, novas emissões usam o novo modelo;
+5. **Diga o que a pessoa vai poder alterar** na emissão (resumo da emissão) e os avisos.
+6. **Publique** a versão (confirmação humana). A partir daí, novas emissões usam o novo modelo;
    documentos já gerados **não** mudam.
 
 ### Criar um tipo de documento novo e habilitá-lo
@@ -420,6 +435,30 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
    da empresa*); opções, se for seleção. Passe a estrutura **como ela é**.
 3. **Desenhe o conteúdo** do template referenciando os dados do paciente **+** esses campos.
 4. **Simule** e **publique**. A **tela de emissão já mostra** os campos para o operador digitar.
+
+### Criar uma receita com prescrição padrão editável
+Serve para qualquer documento com um texto padrão que às vezes muda (orientação, preparo de exame, atestado).
+1. **Separe** com a pessoa o que é fixo (cabeçalho, título, rodapé) do que pode mudar (a prescrição, as orientações).
+2. Na **estrutura de dados**, crie um campo de texto longo para a prescrição, com o **texto padrão como valor
+   inicial** e **editável**. Só trave o campo se a pessoa pedir.
+3. No **corpo**, coloque a **variável** desse campo no lugar da prescrição. Não escreva a prescrição no corpo.
+4. **Simule** e confira o texto no lugar certo.
+5. **Diga o que ela vai poder alterar**: "ao emitir, a prescrição abre preenchida e você pode mudar; o resto é fixo".
+6. Com o ok, **publique**, vincule ao tipo e ative (como em "Criar um tipo de documento novo").
+
+### Transformar texto fixo de um modelo existente em campo
+É o caminho quando a pessoa diz "não consigo mudar a prescrição na hora de emitir". **Não é defeito**: o texto ficou
+fixo no modelo. Conserte aqui, sem abrir pedido de melhoria.
+1. **Leia** o modelo: o corpo **e** a estrutura de dados com os campos de tela.
+2. Mostre à pessoa **qual trecho** vai virar campo e confirme.
+3. **Acrescente o campo** à estrutura, com o **texto atual como valor inicial**, mantendo todos os campos que já
+   existem. A chave entra nos **dois lugares**: nos dados e nos campos de tela. Se faltar nos dados, a publicação é
+   recusada.
+4. Crie um **rascunho** do corpo trocando o trecho fixo pela variável do campo.
+5. **Simule**, **diga o que ela vai poder alterar** e, com o ok, **publique**.
+6. A estrutura pode servir a **mais de um documento**: a mudança vale para todos. Avise antes, se for o caso.
+
+Documentos já emitidos não mudam.
 
 ### Reaproveitar um bloco (cabeçalho/rodapé/assinatura) em vários documentos
 1. **Procure primeiro** se o bloco já existe como **bloco reutilizável** (liste os modelos; blocos são os
@@ -483,6 +522,8 @@ tipo/modelo aplicável → ler a versão atual → **rascunho** com a mudança �
 **publicar** (confirmar) → só novas emissões usam o novo modelo.
 
 ## Regras e invariantes
+- **O que muda de paciente para paciente vai em campo que abre preenchido** — texto fixo só para o que nunca muda.
+- **Antes de publicar, diga o que a pessoa vai poder alterar** na emissão, o que fica fixo e os avisos.
 - **Modelo ≠ documento gerado** — editar/publicar um template **não** reescreve documentos já emitidos.
 - **Versão publicada não se edita** — para mudar, crie um **rascunho novo** e publique.
 - **Publicar e ativar são de alto alcance** — sempre **confirmação humana** e **simulação antes**.

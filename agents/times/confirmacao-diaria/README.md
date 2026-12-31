@@ -1,9 +1,9 @@
 # confirmacao-diaria — varredura diária de confirmação de consulta
 
 Time de **1 agente `script`** que, **uma vez por dia**, junta os agendamentos de **hoje + amanhã**
-que o paciente **ainda não confirmou** e dispara **uma campanha de WhatsApp** convidando à
-confirmação (1 mensagem por agendamento). É só a **ida** — a resposta do paciente (o clique do
-botão) é tratada pelo time [confirmacao-presenca](../confirmacao-presenca/), que confirma o
+que o paciente **ainda não confirmou** e dispara **uma campanha** convidando à
+confirmação (1 mensagem por agendamento), pelo **app do paciente** ou pelo **WhatsApp**. É só a **ida** — a
+resposta do paciente pelo WhatsApp (o clique do botão) é tratada pelo time [confirmacao-presenca](../confirmacao-presenca/), que confirma o
 agendamento. Os dois se complementam: este **convida**, aquele **recebe**.
 
 ## O que faz
@@ -13,7 +13,10 @@ agendamento. Os dois se complementam: este **convida**, aquele **recebe**.
 | `cron` (1×/dia, às 9h de `America/Sao_Paulo`) | lista os agendamentos **não confirmados** de hoje+amanhã → monta 1 destinatário por agendamento (levando o vínculo do agendamento) → dispara a campanha com o template de confirmação |
 
 - **Quem entra:** agendamento **público**, ainda **não confirmado** (nem pela recepção, nem pelo
-  paciente) e sem recusa, fora dos status terminais (`Cancelado`/`Falta`/…).
+  paciente) e sem recusa, fora dos status terminais (`Cancelado`/`Falta`/`Finalizado`).
+- **Por onde vai:** pelo app, quando o paciente tem o app do portal com os avisos ligados e a clínica deixou ligada
+  a opção "Lembretes pelo app primeiro"; senão, ou se o aviso do app falhar, pelo WhatsApp, como antes. Quem escolhe é
+  o serviço de mensagens, paciente a paciente. No app, o toque abre a consulta no portal, e é lá que ele confirma.
 - **Antecedência mínima (mesmo dia):** para HOJE, só entram consultas que começam a partir de
   `agora + min_lead_minutos` (não faz sentido pedir confirmação de algo perto demais). Para AMANHÃ,
   sem filtro de horas.
@@ -35,9 +38,10 @@ não lê prontuário; age sozinho no horário configurado).
 
 - `min_lead_minutos` (`120`): antecedência mínima para o mesmo dia (2h).
 - `tz_offset` (`-03:00`): fuso da clínica — usado para decidir "que dia é" e para exibir o horário.
-- `status_pular`: status ignorados (`Cancelado`, `Falta`, `Atendido`, `Realizado`).
+- `status_pular`: status ignorados (`Cancelado`, `Falta`, `Finalizado`).
 - `per_page` (`100`): tamanho de página da varredura.
-- `canal_policy` (`so_whatsapp`): política de canal da campanha.
+- `canal_policy` (`canal_preferido`): por onde o convite vai. `so_whatsapp` = só WhatsApp, como até a 1.7. Para desligar o
+  app em todos os lembretes da clínica, use a opção "Lembretes pelo app primeiro" da mensageria.
 - `template_slug` (`confirmar_presenca`): o template de confirmação (o mesmo que arma o time de volta).
 - `nome_campanha`: prefixo do nome da campanha do dia.
 
@@ -62,4 +66,5 @@ não lê prontuário; age sozinho no horário configurado).
 ## Versões
 | Versão | O que mudou |
 |---|---|
+| **1.8** | O convite vai pelo canal preferido: app do paciente primeiro, quando a clínica deixa e ele tem os avisos ligados; senão, WhatsApp. Agendamento **Finalizado** deixa de receber convite (a lista antiga citava `Atendido` e `Realizado`, que não existem na agenda). Nenhuma permissão nova. Exige o serviço de mensagens com campanha por canal preferido |
 | **1.7** | O gatilho passa a dizer o fuso: `0 9 * * *` em `America/Sao_Paulo`. A hora do envio não muda (antes era `0 12 * * *` sem fuso, lido em UTC, que também dá 9h de Brasília). Reimportar mantém o liga/desliga da clínica e traz a hora do manifesto: quem tinha trocado a hora na Central confere depois |

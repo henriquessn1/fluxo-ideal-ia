@@ -37,8 +37,8 @@
     {
       "chave": "confirmacao-diaria",
       "nome": "Confirmação diária",
-      "descricao": "Uma vez por dia, convida pelo WhatsApp quem ainda não confirmou a consulta de hoje ou de amanhã.",
-      "versao": "1.7",
+      "descricao": "Uma vez por dia, convida, pelo app do paciente ou pelo WhatsApp, quem ainda não confirmou a consulta de hoje ou de amanhã.",
+      "versao": "1.8",
       "agentes": 1,
       "tipos": [
         "script"

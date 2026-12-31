@@ -60,8 +60,8 @@
     {
       "chave": "estoque-avisos",
       "nome": "Avisos do estoque",
-      "descricao": "Avisa a equipe sobre validade, mínimo e prazo do consignado, abre a tarefa de reposição do que caiu abaixo do mínimo e manda ao fornecedor do consignado o relatório do que foi usado.",
-      "versao": "1.2",
+      "descricao": "Avisa a equipe sobre validade, mínimo, prazo do consignado e procedimento concluído sem baixar o kit de materiais, abre a tarefa de reposição do que caiu abaixo do mínimo e manda ao fornecedor do consignado o relatório do que foi usado.",
+      "versao": "1.3",
       "agentes": 3,
       "tipos": [
         "script"
@@ -94,7 +94,7 @@
       "chave": "laudo-aviso",
       "nome": "Aviso de laudo liberado",
       "descricao": "Avisa o paciente que há um resultado novo no portal quando o resultado de um exame é liberado, sem citar o exame.",
-      "versao": "1.0",
+      "versao": "1.1",
       "agentes": 1,
       "tipos": [
         "script"

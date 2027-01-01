@@ -12,7 +12,7 @@
 ## Skills
 
 - [precificador](https://fluxoideal.com/skills/precificador/SKILL.md): o sistema de precificação — catálogo, tabelas de preço, condições e formas de pagamento, favoritos, cobertura de convênio/coparticipação, e como tudo converge em orçamento e venda.
-- [secretaria](https://fluxoideal.com/skills/secretaria/SKILL.md): recepção e agenda — cadastrar/encontrar pacientes, marcar/remarcar/cancelar, disponibilidade de horários e contexto de conversas.
+- [secretaria](https://fluxoideal.com/skills/secretaria/SKILL.md): recepção e agenda — cadastrar/encontrar pacientes, marcar/remarcar/cancelar, a agenda do dia e da semana (profissional, sala ou equipamento), disponibilidade de horários e contexto de conversas.
 - [auxiliar-medico](https://fluxoideal.com/skills/auxiliar-medico/SKILL.md): o fluxo operacional do atendimento — check-in, etapas de estado, comentários da equipe, pendências e métricas.
 - [medico](https://fluxoideal.com/skills/medico/SKILL.md): o papel médico assistido por IA — conduzir e documentar o atendimento (adendo write-only), ver a fila do dia; a IA nunca lê o prontuário.
 - [designer-documentos](https://fluxoideal.com/skills/designer-documentos/SKILL.md): desenhar e gerir documentos — templates (sistema × design), conteúdo/versão, simular, publicar e documentos gerados por paciente.
@@ -55,8 +55,8 @@ name: administrador-clinica
 description: A "planta baixa" da clínica no Fluxo Ideal — configurar a identidade do estabelecimento (dados, contato, endereço, branding/white-label), cadastrar e gerir os profissionais (inclusive o que atende sem acesso ao sistema; especialidades, registros de conselho, grade de horários, vínculos, documentos), os convênios aceitos, o catálogo de especialidades e o site público. Use para "cadastra a Dra. X", "adiciona esse convênio", "quais médicos temos?", "veste a marca da clínica", "monta o estabelecimento novo". Criar login/acesso (IAM) fica FORA.
 audience: [ia, humano]
 depends_on: [identidade-clinica, profissionais, especialidades, convenios, salas-recursos]
-version: 0.8.0
-updated: 2026-12-01
+version: 0.9.0
+updated: 2026-12-31
 ---
 
 # Administrador da clínica
@@ -271,8 +271,7 @@ Ideias que orientam quase tudo:
   busca de recursos.
 - **Cadastrar/editar:** criar, editar ou remover uma sala/consultório/equipamento (tipo, capacidade,
   ativo) → ferramenta de gestão de recurso (**pré-visualiza** antes de gravar). É **cadastro** institucional,
-  sem PII. *Agendar por sala* (alocar num agendamento e bloquear dupla-ocupação) é do domínio da agenda —
-  ainda em construção.
+  sem PII. Reservar a sala num agendamento e ver a agenda dela (dia e semana) é da skill `secretaria`.
 
 **Erros técnicos da instalação (diagnóstico)**
 - **Ler:** os erros técnicos recentes que os serviços e a própria Central registraram nesta instalação →
@@ -414,8 +413,8 @@ horários** e **documentos**. CPF é write-only.
   identidade privilegiada e fica **fora** (nunca a gestão de acessos). Este papel cadastra o profissional como
   **dado** (registro, especialidades, horários, documentos) e pode **criar** o que não usa o sistema, mas
   **não** cria nem gere o **acesso** de ninguém ao sistema.
-- **Agendar por sala** (alocar um recurso num agendamento e bloquear dupla-ocupação) ainda **não** existe —
-  o **cadastro** de salas/equipamentos é aqui, mas a **agenda por recurso** é capacidade futura (domínio da agenda).
+- **Agendar por sala** (reservar sala ou equipamento num agendamento, ver o dia ou a semana da sala, bloquear a sala)
+  → `secretaria`. Aqui fica só o **cadastro** das salas e dos equipamentos.
 - **Excluir um estabelecimento** é irreversível e fica fora deste papel.
 - Não expõe como estabelecimento, profissionais e convênios são armazenados por dentro — só como
   **configurá-los, consultá-los e pensá-los**.
@@ -1665,8 +1664,8 @@ name: designer-documentos
 description: O sistema de documentos do Fluxo Ideal — como se desenha, versiona, previsualiza e publica o MODELO de um documento (receita, atestado, laudo, orçamento, TCLE…) e como esses modelos viram documentos gerados por paciente. Cobre BLOCOS REUTILIZÁVEIS (cabeçalho/rodapé/assinatura/cláusula incluídos em vários modelos — sempre reaproveitar em vez de duplicar HTML), nascer um corpo do zero (inclusive migrar DOCX→HTML, herdando as habilitações do legado pra o documento não sumir do picker), GERIR HABILITAÇÕES (quem pode emitir cada documento) e os TEMPLATES DE TERMOS (o texto legal versionado de aceite/intercorrências/itens não inclusos/TCLE que entra nos orçamentos) — o CONTEÚDO, distinto da fôrma HTML. Use para entender "como esse documento fica", para criar/editar/publicar um template com segurança, reaproveitar blocos e redigir/versionar os termos.
 audience: [ia, humano]
 depends_on: [documentos-clinicos, templates, catalogo-documentos, termos-orcamento]
-version: 0.10.0
-updated: 2026-11-25
+version: 0.11.0
+updated: 2026-12-31
 ---
 
 # Designer de Documentos
@@ -1772,6 +1771,12 @@ Algumas ideias sustentam tudo:
   um documento, transforme-o num bloco e inclua-o — nunca duplique.** Ao **inspecionar as variáveis** de um
   modelo, as variáveis dos blocos incluídos **vêm junto** (o sistema resolve o bloco publicado ao renderizar).
 
+- **O que muda de paciente para paciente vai em campo, não no texto.** Há dois jeitos de pôr um texto num modelo.
+  **Texto fixo** no corpo sai igual em toda emissão, e quem emite **não consegue alterar**. **Campo que abre
+  preenchido** já vem com o texto padrão, e quem emite altera quando precisa. A prescrição de uma receita, a posologia,
+  um prazo, uma orientação vão em **campo**. Texto fixo é só para o que **nunca muda** (o cabeçalho, uma cláusula). Na
+  dúvida, pergunte: "você vai querer mudar isso para algum paciente?".
+
 **Distinção digital × impresso:** um vínculo pode ter um modelo para a via **digital** e outro para a
 **impressa**. São dois templates para o mesmo tipo, escolhidos conforme a saída.
 
@@ -1786,6 +1791,11 @@ Algumas ideias sustentam tudo:
   seleção, etc.), **obrigatoriedade**, **grupo** (é o grupo que separa, por ex., a *observação do paciente*
   da *observação da empresa*) e **opções** quando é seleção. Esse contrato de tela é **rico e pertence à
   interface** — a plataforma o guarda **como está**, sem simplificar; a tela de emissão **já o renderiza**.
+- **Valor inicial**: o texto com que um campo **abre preenchido** na emissão. Quem emite pode alterar.
+- **Campo travado**: campo que a pessoa **vê e não altera** na emissão. Use só quando ela pedir isso.
+- **Resumo da emissão**: o que o sistema diz que a pessoa **vai poder alterar** ao emitir, o que fica travado e os
+  avisos (ex.: um campo que o modelo não usa: o que for digitado nele **não sai** no documento). As ferramentas de
+  rascunho, simulação e publicação o devolvem.
 - **Vínculo tipo↔template**: a ligação que diz "este tipo usa **este** modelo" (digital e/ou impresso) com
   **esta** estrutura de dados. É o que torna um tipo realmente emissível quando **ativo**.
 - **Ativo/inativo**: um recurso do catálogo só entra na geração real quando **ativado**; nasce inativo.
@@ -1960,7 +1970,10 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
   O nome, o CRM/RQE e a assinatura do profissional **não** se passam na prévia: ela sempre mostra os de
   exemplo (**"Dra. Médica Exemplo · CRM/SC 00000 · RQE 0000"**). No documento real eles saem do
   **cadastro do profissional do documento** (o do atendimento), nunca do login.
-- **Publicar a versão oficial** → ferramenta que **publica**. Alcance amplo → **exige confirmação humana**.
+- **Publicar a versão oficial** → ferramenta que **publica**. Alcance amplo → **exige confirmação humana**. **Antes de
+  publicar**, diga à pessoa, com o resumo da emissão, **o que ela vai poder alterar**, o que fica fixo e os avisos. Se o
+  que ela quer mudar ficou no texto fixo, transforme em campo primeiro. A publicação é recusada quando o corpo usa uma
+  variável que a estrutura de dados não tem; a recusa diz qual falta.
 
 **Validação por QR na receita (ligar/desligar em lote)**
 - **Ligar/desligar a validação por QR** — o QR próprio da clínica na receita — em **lote** ou em
@@ -2064,7 +2077,8 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
 3. **Crie um rascunho** com a mudança (upsert de conteúdo, em pré-visualização primeiro; depois grave).
    Se for editar uma versão **publicada**, não dá — **crie um rascunho novo**.
 4. **Simule** o rascunho com dados fictícios e **confira o render**.
-5. **Publique** a versão (confirmação humana). A partir daí, novas emissões usam o novo modelo;
+5. **Diga o que a pessoa vai poder alterar** na emissão (resumo da emissão) e os avisos.
+6. **Publique** a versão (confirmação humana). A partir daí, novas emissões usam o novo modelo;
    documentos já gerados **não** mudam.
 
 ### Criar um tipo de documento novo e habilitá-lo
@@ -2082,6 +2096,30 @@ conhecidas do sistema (ex.: `medico`, `atendente`, `cliente`) — não invente.
    da empresa*); opções, se for seleção. Passe a estrutura **como ela é**.
 3. **Desenhe o conteúdo** do template referenciando os dados do paciente **+** esses campos.
 4. **Simule** e **publique**. A **tela de emissão já mostra** os campos para o operador digitar.
+
+### Criar uma receita com prescrição padrão editável
+Serve para qualquer documento com um texto padrão que às vezes muda (orientação, preparo de exame, atestado).
+1. **Separe** com a pessoa o que é fixo (cabeçalho, título, rodapé) do que pode mudar (a prescrição, as orientações).
+2. Na **estrutura de dados**, crie um campo de texto longo para a prescrição, com o **texto padrão como valor
+   inicial** e **editável**. Só trave o campo se a pessoa pedir.
+3. No **corpo**, coloque a **variável** desse campo no lugar da prescrição. Não escreva a prescrição no corpo.
+4. **Simule** e confira o texto no lugar certo.
+5. **Diga o que ela vai poder alterar**: "ao emitir, a prescrição abre preenchida e você pode mudar; o resto é fixo".
+6. Com o ok, **publique**, vincule ao tipo e ative (como em "Criar um tipo de documento novo").
+
+### Transformar texto fixo de um modelo existente em campo
+É o caminho quando a pessoa diz "não consigo mudar a prescrição na hora de emitir". **Não é defeito**: o texto ficou
+fixo no modelo. Conserte aqui, sem abrir pedido de melhoria.
+1. **Leia** o modelo: o corpo **e** a estrutura de dados com os campos de tela.
+2. Mostre à pessoa **qual trecho** vai virar campo e confirme.
+3. **Acrescente o campo** à estrutura, com o **texto atual como valor inicial**, mantendo todos os campos que já
+   existem. A chave entra nos **dois lugares**: nos dados e nos campos de tela. Se faltar nos dados, a publicação é
+   recusada.
+4. Crie um **rascunho** do corpo trocando o trecho fixo pela variável do campo.
+5. **Simule**, **diga o que ela vai poder alterar** e, com o ok, **publique**.
+6. A estrutura pode servir a **mais de um documento**: a mudança vale para todos. Avise antes, se for o caso.
+
+Documentos já emitidos não mudam.
 
 ### Reaproveitar um bloco (cabeçalho/rodapé/assinatura) em vários documentos
 1. **Procure primeiro** se o bloco já existe como **bloco reutilizável** (liste os modelos; blocos são os
@@ -2145,6 +2183,8 @@ tipo/modelo aplicável → ler a versão atual → **rascunho** com a mudança �
 **publicar** (confirmar) → só novas emissões usam o novo modelo.
 
 ## Regras e invariantes
+- **O que muda de paciente para paciente vai em campo que abre preenchido** — texto fixo só para o que nunca muda.
+- **Antes de publicar, diga o que a pessoa vai poder alterar** na emissão, o que fica fixo e os avisos.
 - **Modelo ≠ documento gerado** — editar/publicar um template **não** reescreve documentos já emitidos.
 - **Versão publicada não se edita** — para mudar, crie um **rascunho novo** e publique.
 - **Publicar e ativar são de alto alcance** — sempre **confirmação humana** e **simulação antes**.
@@ -4878,8 +4918,8 @@ name: reportar-e-sugerir
 description: Como a IA reporta um BUG ou sugere uma MELHORIA do próprio sistema Fluxo Ideal (de suavizar um atrito a apontar uma capacidade que falta, como estoque ou folha de pagamento) — e acompanha o desfecho. É a ponte de qualidade: cada report vira um registro estruturado no backlog do time. Reportar é SEGURO e não conserta nada (cai numa fila de revisão). Use quando encontrar um erro/resultado incorreto ao operar uma ferramenta, tiver uma ideia de melhoria, ou quiser saber o que aconteceu com o que você reportou.
 audience: [ia, humano]
 depends_on: [feedback, qualidade, melhoria-continua]
-version: 0.1.3
-updated: 2026-07-14
+version: 0.2.0
+updated: 2026-12-31
 ---
 
 # Reportar problema (bug / sugestão)
@@ -4902,6 +4942,9 @@ tempo todo, cada tropeço virando conhecimento acionável.
 
 ## Quando NÃO usar
 - **Dúvida de uso** ("como eu faço X?") — não é bug; resolva pela skill do papel, não reporte.
+- **Algo que já se resolve** com as ferramentas que você tem ou com uma configuração da Central — resolva ou explique
+  o caminho. Ex.: "não consigo mudar a prescrição ao emitir a receita" costuma ser o texto escrito fixo no modelo, e
+  isso se conserta no modelo (skill `designer-documentos`).
 - **Problema do PACIENTE ou clínico** (uma reclamação do paciente, um atendimento a tratar) — isso
   é um **ticket/atendimento** → skill `conversas`. Aqui é problema **do sistema**, não da pessoa.
 - **Pedir suporte humano na hora** — reportar é assíncrono (entra numa fila de revisão), não é um
@@ -4939,9 +4982,12 @@ Ideias que sustentam tudo:
   conteúdo de mensagem, nada clínico. Descreva o **comportamento**, não o dado ("ao salvar um
   paciente com convênio, o campo X sumiu" — não *qual* paciente). A plataforma higieniza na borda,
   mas escreva limpo por princípio.
+- **Confira antes, reporte depois.** Quando a pessoa reclama ou pede algo, pergunte-se primeiro: **dá para resolver
+  agora**, com uma ferramenta ou com uma configuração? Se dá, resolva ou mostre o caminho. Reporte o que **de fato
+  falta ou falha** no sistema. Pedido aberto para algo que já existe deixa a pessoa esperando à toa.
 - **É uma ação SEGURA.** Reportar não muda nada no mundo, não toca o paciente, não move dinheiro —
-  é só um registro. Pode reportar sem cerimônia (não precisa de confirmação pesada). É de propósito:
-  o valor está em **muitos** reports honestos.
+  é só um registro. Feita a conferência, reporte sem cerimônia (não precisa de confirmação pesada). O valor
+  está em **muitos** reports honestos.
 - **Você fecha o próprio loop.** Dá pra consultar o desfecho dos **seus** reportes — e, quando um
   bug seu foi **corrigido**, re-verificar no campo se realmente resolveu.
 
@@ -4975,7 +5021,7 @@ Ideias que sustentam tudo:
   seus**, com o desfecho curado (corrigido / não será feito / precisa de info…) e se virou tarefa.
 
 **Ordem mental para "isso deu errado":** confirme que é **bug do sistema** (não dúvida de uso, não
-problema do paciente) → junte a **evidência** (esperado × obtido, onde, passos) → **reporte** (sem
+problema do paciente, não algo que uma ferramenta ou configuração resolve) → junte a **evidência** (esperado × obtido, onde, passos) → **reporte** (sem
 PII) → depois, se quiser, **consulte o desfecho**.
 
 ## Fluxos comuns
@@ -4991,7 +5037,9 @@ PII) → depois, se quiser, **consulte o desfecho**.
 5. Diga ao usuário que **foi registrado** (não que "já foi corrigido").
 
 ### Sugerir uma melhoria
-1. Descreva a **ideia** de forma concreta. Dois tipos valem — os dois são ouro:
+1. **Confira se já existe**: uma ferramenta sua ou uma configuração da Central que faça isso. Se existir, use ou
+   explique, e pare aqui.
+2. Descreva a **ideia** de forma concreta. Dois tipos valem — os dois são ouro:
    - **Suavizar um atrito** do que já existe, **do jeito que você opera** (por ferramenta, não por
      tela): *"para achar um atendimento eu preciso buscar o paciente primeiro e depois cruzar — seria
      melhor buscar o atendimento direto pelo nome do paciente"*, ou *"a ferramenta de busca não tem
@@ -5001,8 +5049,8 @@ PII) → depois, se quiser, **consulte o desfecho**.
      uma folha de pagamento dos colaboradores"*, *"seria útil um controle de comissões"*. Você opera o
      sistema todo dia — quando percebe um **buraco de capacidade**, sinalizar é dos feedbacks mais
      valiosos que existem.
-2. Aponte a **área**, se souber (ou diga que é **capacidade nova**). Sem PII.
-3. **Sugira**. Vira um registro para o time avaliar.
+3. Aponte a **área**, se souber (ou diga que é **capacidade nova**). Sem PII.
+4. **Sugira**. Vira um registro para o time avaliar.
 
 ### Acompanhar / re-verificar
 1. Use a ferramenta de **status dos seus reportes** para ver o desfecho do que você mandou.
@@ -5014,6 +5062,7 @@ PII) → depois, se quiser, **consulte o desfecho**.
 - **Bug exige evidência.** Sempre o par **esperado × obtido** — sem isso, o report não é acionável.
 - **Nunca PII.** Nenhum dado de paciente no texto do report (nome, CPF, contato, conteúdo, clínico).
   Descreva o comportamento, não a pessoa.
+- **Conferir vem antes de reportar.** O que uma ferramenta ou uma configuração resolve não vira report.
 - **Reportar ≠ consertar.** Cai numa fila de revisão; não promete correção nem cria tarefa por si só.
 - **Não use para dúvida de uso** nem para **problema do paciente** (isso é `conversas`) — é problema
   **do sistema**.
@@ -5038,11 +5087,11 @@ PII) → depois, se quiser, **consulte o desfecho**.
 
 ---
 name: secretaria
-description: O papel de recepção do Fluxo Ideal — cadastrar e encontrar pacientes, agendar/remarcar/cancelar, ler a agenda do dia e a disponibilidade de horários, e acompanhar o histórico de relacionamento. Use para "quem é esse paciente?", "tem horário quinta?", "marca o retorno da Maria", "quem faltou hoje?".
+description: O papel de recepção do Fluxo Ideal — cadastrar e encontrar pacientes, agendar/remarcar/cancelar, ler a agenda do dia e da semana (por profissional, sala ou equipamento) e a disponibilidade de horários, e acompanhar o histórico de relacionamento. Use para "quem é esse paciente?", "tem horário quinta?", "marca o retorno da Maria", "quem faltou hoje?".
 audience: [ia, humano]
 depends_on: [cadastro-paciente, agenda, conversas]
-version: 0.12.0
-updated: 2026-12-13
+version: 0.13.0
+updated: 2026-12-31
 ---
 
 # Secretária
@@ -5113,7 +5162,11 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
 - **Slot / horário livre**: uma janela disponível na agenda de um profissional. Ocupar um slot é
   o que "marcar" faz.
 - **Encaixe**: agendamento colocado fora da grade normal de slots (urgência, favor).
-- **Bloqueio**: intervalo em que a agenda do profissional está fechada (almoço, férias, reunião).
+- **Bloqueio**: intervalo em que a agenda do profissional está fechada (almoço, férias, reunião). Sala e
+  equipamento também podem ser bloqueados (manutenção, limpeza, reforma).
+- **Sala / equipamento**: o lugar ou o aparelho que o agendamento reserva, além do profissional. O **exclusivo**
+  atende um agendamento por vez (ex.: centro cirúrgico). O **não exclusivo** pode ser usado por vários ao mesmo
+  tempo, e o sistema não confere se ele está ocupado.
 - **Agenda extra**: janela de atendimento adicional aberta fora da grade padrão.
 - **Estados do agendamento**: **confirmado** (paciente confirmou presença), **chegou** (check-in
   na recepção), **faltou** (no-show), **finalizado**, **cancelado**. Remarcar move data/horário
@@ -5142,6 +5195,9 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   paciente ainda não escolheu data, cria-se a **pendência de retorno** — ela entra na lista de retornos para a
   recepção marcar depois. Se o paciente já sai com o horário, a pendência é criada do mesmo jeito e o
   retorno é marcado por ela.
+- **Prazo do retorno**: a data até quando o direito vale. São dois casos diferentes: (a) o retorno **ainda vale
+  hoje**, mas o dia escolhido cai **depois do prazo**: dá para marcar, se uma pessoa confirmar; (b) o retorno
+  **já venceu**: não se marca por ele, nem com confirmação.
 
 **Relacionamento**
 - **Histórico / linha do tempo**: tudo que já aconteceu com o paciente, agrupado por dia
@@ -5198,7 +5254,19 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   agendamentos.
 - Ver o **dia inteiro** de um profissional (marcados + livres + bloqueios + agendas extras) →
   ferramenta de "agenda do dia".
+- Ver a **semana** de **um** profissional, ou de **uma** sala ou equipamento (o que está marcado, o expediente, os
+  bloqueios e o tempo livre) → ferramenta de semana da agenda. É um alvo por vez: para comparar dois profissionais,
+  leia as duas semanas.
+- Ver o **dia por sala e equipamento** ("como está o centro cirúrgico amanhã?") → ferramenta de visão do dia,
+  agrupada por sala.
+- **Tempo livre da semana não é horário marcável.** A semana mostra faixas livres; a agenda pode ser de 30 em 30
+  minutos. Antes de **propor** um horário ao paciente, confira o horário exato na busca de horários.
+- **Nem todo mundo vê a sala inteira.** Quem só tem acesso à própria agenda vê, na sala, só os próprios
+  agendamentos. Não diga que a sala está vazia a partir dessa visão.
 - Achar **horários livres** (um dia ou um período) → ferramenta de disponibilidade de slots.
+- Achar horário **cruzando** vários profissionais, salas e equipamentos, ou dois ou três procedimentos em
+  sequência → ferramenta de busca de horários. Conte à pessoa os avisos que vierem (ex.: o procedimento pede sala e
+  nenhuma foi escolhida).
 - Descobrir **quem faz** um procedimento, ou **o que/onde** um profissional atende → ferramenta de
   opções de profissional. Use **antes de marcar** quando não estiver claro quem pode atender.
 - Detalhe de UM agendamento → ferramenta de contexto do agendamento. Ali o **motivo da consulta** e o
@@ -5232,8 +5300,17 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   WhatsApp, o paciente ligou, está no balcão, marcou pelo site, mandou e-mail. Não sabe? **Não informe
   nem chute**: o agendamento fica registrado como feito pelo assistente. O canal alimenta o painel de
   agendamentos por canal da clínica; um canal errado distorce esse número.
+- **Reservar sala ou equipamento** → na própria ferramenta de agendar, informando qual. Se o procedimento sugere uma
+  sala, a ferramenta mostra a sugestão, mas **não reserva sozinha**: pergunte e informe a escolhida.
+- **Sala exclusiva já ocupada ou bloqueada** → nada é gravado, e a ferramenta devolve o conflito com uma pergunta.
+  Mostre o conflito e só siga se a pessoa disser sim a **esse** conflito. Os outros casos (profissional ocupado, fora
+  do horário) gravam com **aviso**: conte ao usuário.
+- **Retorno para depois do prazo** → nada é gravado, e a ferramenta devolve a data limite com uma pergunta. Se a
+  pessoa confirmar, marque de novo com a confirmação (o histórico guarda quem confirmou); se não, ofereça um dia até a
+  data limite. Vale ao marcar e ao remarcar. Retorno **já vencido** é recusado: explique e não insista.
 - Remarcar (trocar data/hora, e opcionalmente profissional) → ferramenta de remarcação. **Não é
-  reversível de graça** (conta reagendamento) — confirme com o usuário.
+  reversível de graça** (conta reagendamento) — confirme com o usuário. A sala vai junto, e é conferida no horário novo.
+- **Trocar só a sala ou o equipamento**, sem mudar o horário → ferramenta de troca de sala. Não conta como remarcação.
 - Confirmar / registrar chegada / registrar falta / finalizar → ferramenta de mudança de estado.
   **Agendamento encerrado não se confirma**: se ele está **cancelado**, em **falta** ou **finalizado**, a
   plataforma recusa a confirmação e **nada é alterado** — não repita. Num agendamento ainda em aberto,
@@ -5256,7 +5333,8 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   venda**, o atendimento foi cancelado e a **venda não**: venda **já concluída** fica como está (estorno, se
   houver, é pela tela de vendas); nos demais casos, oriente cancelar a venda pela tela de vendas. Não
   repita o cancelamento e não diga que "está tudo cancelado".
-- **Bloquear** a agenda (almoço, férias, feriado), inclusive **recorrente** → ferramenta de bloqueio.
+- **Bloquear** a agenda do profissional (almoço, férias, feriado) ou uma sala/equipamento (manutenção, limpeza),
+  inclusive **recorrente** → ferramenta de bloqueio.
 - Abrir um **encaixe / horário extra** → ferramenta de agenda extra.
 - **Agendamento privado** (interno/reservado que o paciente **não** deve ser avisado): ao marcar ou
   abrir um encaixe, defina a **visibilidade** como *privada* → nenhuma notificação automática
@@ -5311,7 +5389,14 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
 4. **Marcar**: criar o agendamento no slot, com o **canal** do pedido quando você souber. A ferramenta
    pré-valida a habilitação; se falhar, ela diz o porquê e não grava.
 5. Se for **retorno**, reconheça qual dos três casos é (pendência aberta / atendimento anterior
-   desta clínica / outra clínica) e siga a orientação da ferramenta de agendar.
+   desta clínica / outra clínica) e siga a orientação da ferramenta de agendar. Dia depois do prazo pede a
+   confirmação da pessoa.
+6. Se precisa de **sala ou equipamento** (cirurgia, exame), informe qual ao marcar.
+
+### "Como está a semana?" (profissional, sala ou equipamento)
+1. Descubra **de quem** é a semana: um profissional, uma sala ou um equipamento.
+2. Leia a **semana** e resuma por dia: o que está marcado, o que está bloqueado e onde há tempo livre.
+3. Vai marcar? Confira o **horário exato** na busca de horários antes de propor.
 
 ### Remarcar ou cancelar
 1. Encontre o agendamento (busca ou agenda do dia).
@@ -5364,6 +5449,8 @@ auditado. Nunca despeje dados pessoais que não foram pedidos.
   ali antes de gravar. Validação falhou = não marca (não force).
 - **Ações de escrita confirmam.** Marcar, remarcar, cancelar e mudar estado agem no mundo real —
   confirme com o usuário. Cancelar **exige motivo**.
+- **Confirmar conflito de sala ou retorno fora do prazo é decisão de uma pessoa.** Pergunte sempre; nunca confirme por
+  conta própria. Agente automático não confirma.
 - **Agendamento encerrado não aceita confirmação.** Cancelado, falta ou finalizado: confirmar e o RSVP
   "confirmou" são recusados e nada muda. Não insista; quem responde ao paciente é a recepção.
 - **Cancelado o agendamento ≠ cancelada a venda.** Se o cancelamento avisar que a venda não foi

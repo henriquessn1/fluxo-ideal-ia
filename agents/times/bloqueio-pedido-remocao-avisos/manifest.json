@@ -1,0 +1,81 @@
+{
+  "chave": "bloqueio-pedido-remocao-avisos",
+  "nome": "Pedido de remoção de bloqueio",
+  "descricao": "Avisa quem pode atender quando alguém pede para remover um bloqueio da agenda e conta o desfecho a quem pediu.",
+  "versao": "1.0",
+  "escopo": "por-tenant",
+  "roles": [
+    {
+      "nome": "botfn-bloqueio-pedido-remocao",
+      "grants": [
+        "notificacao:emitir_ui",
+        "usuario:read_nome"
+      ]
+    }
+  ],
+  "agentes": [
+    {
+      "chave": "bloqueio_remocao_pedido_aviso",
+      "descricao": "Mostra o pedido a quem criou o bloqueio, ao dono da agenda e ao papel que pode remover qualquer bloqueio.",
+      "tipo": "script",
+      "roles": [
+        "botfn-bloqueio-pedido-remocao"
+      ],
+      "triggers": [
+        {
+          "event_type": "agendamento.bloqueio_remocao_pedida",
+          "enabled": true
+        }
+      ],
+      "config": {
+        "script": "// Avisa na tela quem pode atender o pedido de remoção de um bloqueio da agenda: quem criou o bloqueio, o dono da\n// agenda e o papel que pode remover qualquer bloqueio. Quem pediu nunca é avisado pelo próprio pedido.\nvar subject = event.subject || {};\nvar safe = event.payload_safe || {};\nvar pedidoId = subject.pedido_id;\nvar bloqueioId = subject.bloqueio_id;\nif (!pedidoId || !bloqueioId) { log('pedido: evento sem pedido ou bloqueio', 'warning'); return { pulado: 'evento_incompleto' }; }\nvar solicitante = subject.solicitante_user_id;\nvar alvoRole = config.alvo_role || 'administrador';\n\nfunction diaBR(v) { var m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(v || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : null; }\n// O corpo é markdown: o nome entra sem os sinais que virariam formatação ou link.\nfunction semMarcacao(v) { return String(v).replace(/[\\\\`*_\\[\\]<>!#|~]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 120); }\n\nvar nome = null;\nif (solicitante) {\n  var ru = call('buscar_usuario', { user_id: String(solicitante) });\n  if (ru && ru.ok !== false && ru.body) { var usr = ru.body.data || ru.body; nome = usr.nome ? semMarcacao(usr.nome) : null; }\n  else { log('pedido: nome de quem pediu não lido (aviso sai sem o nome)'); }\n}\n\nvar dia = diaBR(safe.data_bloqueio);\nvar quando = dia || 'dia não informado';\nif (safe.hora_inicio && safe.hora_fim) { quando = quando + ', das ' + safe.hora_inicio + ' às ' + safe.hora_fim; }\nvar corpo = (nome ? '**' + nome + '**' : 'Uma pessoa da equipe') + ' pediu para remover um bloqueio da agenda.\\n\\n'\n  + '- **Bloqueio:** ' + quando + '\\n'\n  + '- **O que remover:** ' + (safe.alcance === 'serie' ? 'a série toda' : 'só este dia') + '\\n\\n'\n  + 'Abra o bloqueio para remover ou recusar o pedido.';\nvar href = '/agendar?bloqueio=' + encodeURIComponent(String(bloqueioId)) + (dia ? '&date=' + safe.data_bloqueio : '');\n\n// Criador e dono pelo identificador do login (user_sub); a mesma pessoa recebe uma vez.\nvar alvos = [];\nvar pessoas = [['criador', subject.criado_por_user_id], ['dono', subject.dono_user_id]];\nvar vistos = {};\nif (solicitante) { vistos[String(solicitante)] = true; }\nfor (var i = 0; i < pessoas.length; i++) {\n  var id = pessoas[i][1];\n  if (!id || vistos[String(id)]) { continue; }\n  vistos[String(id)] = true;\n  alvos.push([pessoas[i][0], { user_sub: String(id) }]);\n}\nalvos.push(['papel', { role: alvoRole }]);\n\nvar avisados = [];\nvar falhas = [];\nfor (var j = 0; j < alvos.length; j++) {\n  var r = call('emitir_ui', {\n    type: 'diretiva_ui', kind: 'modal', persistencia: 'persistente',\n    // id fixo por pedido e destinatário: o mesmo evento entregue de novo não repete o aviso (409)\n    diretiva_id: 'bloqueio-remocao-' + pedidoId + '-' + alvos[j][0],\n    ref: 'bloqueio-pedido-remocao:' + pedidoId,\n    titulo: 'Pedido de remoção de bloqueio', corpo: corpo,\n    botoes: [{ label: 'Abrir bloqueio', estilo: 'primary', acao: { tipo: 'link', href: href } }],\n    alvo: alvos[j][1]\n  });\n  if (r && (r.ok === true || r.status_code === 409)) { avisados.push(alvos[j][0]); }\n  else { falhas.push(alvos[j][0]); log('pedido: aviso não emitido para ' + alvos[j][0] + ' (HTTP ' + (r && r.status_code) + ')', 'warning'); }\n}\nvar out = { avisados: avisados, com_nome: !!nome };\nif (falhas.length) { out.acao_bloqueada = true; out.etapa = 'emitir_ui'; out.falhas = falhas; }\nreturn out;\n",
+        "alvo_role": "{{knob.alvo_role}}",
+        "acoes": [
+          {
+            "nome": "emitir_ui",
+            "capability": "notificacao.emitir_ui"
+          },
+          {
+            "nome": "buscar_usuario",
+            "capability": "estabelecimento.buscar_usuario"
+          }
+        ]
+      }
+    },
+    {
+      "chave": "bloqueio_remocao_desfecho_aviso",
+      "descricao": "Quando o pedido é resolvido, fecha o aviso para todos e conta o desfecho a quem pediu.",
+      "tipo": "script",
+      "roles": [
+        "botfn-bloqueio-pedido-remocao"
+      ],
+      "triggers": [
+        {
+          "event_type": "agendamento.bloqueio_remocao_resolvida",
+          "enabled": true
+        }
+      ],
+      "config": {
+        "script": "// Pedido resolvido (bloqueio removido ou pedido recusado): fecha o aviso do pedido para todos e avisa quem pediu.\n// Um passo que falha não impede o outro.\nvar subject = event.subject || {};\nvar safe = event.payload_safe || {};\nvar pedidoId = subject.pedido_id;\nif (!pedidoId) { log('desfecho: evento sem pedido', 'warning'); return { pulado: 'evento_incompleto' }; }\nvar out = { fechado: false, avisado: false };\n\nvar rd = call('dismiss_diretiva', { ref: 'bloqueio-pedido-remocao:' + pedidoId });\nif (rd && rd.ok === true) { out.fechado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'dismiss_diretiva'; log('desfecho: aviso do pedido não fechado (HTTP ' + (rd && rd.status_code) + ')', 'warning'); }\n\nvar m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(safe.data_bloqueio || ''));\nvar doDia = m ? ' de ' + m[3] + '/' + m[2] + '/' + m[1] : '';\nvar titulo = null;\nvar texto = null;\nif (safe.desfecho === 'recusado') {\n  titulo = 'Pedido de remoção recusado';\n  texto = 'O pedido para remover o bloqueio' + doDia + ' foi recusado. Se houver motivo, ele aparece na janela do bloqueio.';\n} else if (safe.desfecho === 'atendido') {\n  titulo = 'Bloqueio removido';\n  if (safe.removido === 'serie') { texto = 'O bloqueio' + doDia + ' foi removido, com a série toda.'; }\n  else if (safe.alcance === 'serie') { texto = 'Foi removido o bloqueio' + doDia + '. A série continua.'; }\n  else { texto = 'O bloqueio' + doDia + ' foi removido.'; }\n}\nif (!texto) { log('desfecho: situação desconhecida, quem pediu não foi avisado', 'warning'); out.pulado = 'desfecho_desconhecido'; return out; }\nif (!subject.solicitante_user_id) { out.pulado = 'sem_solicitante'; return out; }\n\n// Aviso no canto da tela, sem cobrir o trabalho: fica até a pessoa fechar e aparece ao entrar para quem estava fora.\nvar rn = call('emitir_ui', {\n  type: 'diretiva_ui', kind: 'toast', persistencia: 'persistente',\n  // id fixo por pedido: o mesmo evento entregue de novo não repete o aviso (409)\n  diretiva_id: 'bloqueio-remocao-' + pedidoId + '-desfecho',\n  titulo: titulo, corpo: texto, botoes: [],\n  alvo: { user_sub: String(subject.solicitante_user_id) }\n});\nif (rn && (rn.ok === true || rn.status_code === 409)) { out.avisado = true; }\nelse { out.acao_bloqueada = true; out.etapa = 'emitir_ui'; log('desfecho: quem pediu não foi avisado (HTTP ' + (rn && rn.status_code) + ')', 'warning'); }\nreturn out;\n",
+        "acoes": [
+          {
+            "nome": "dismiss_diretiva",
+            "capability": "notificacao.dismiss_diretiva"
+          },
+          {
+            "nome": "emitir_ui",
+            "capability": "notificacao.emitir_ui"
+          }
+        ]
+      }
+    }
+  ],
+  "knobs": [
+    {
+      "chave": "alvo_role",
+      "tipo": "string",
+      "valor": "administrador",
+      "descricao": "Papel que recebe o aviso como \"pode remover qualquer bloqueio\". Deve ter bloqueio:remover_qualquer."
+    }
+  ]
+}

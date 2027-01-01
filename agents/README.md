@@ -83,6 +83,7 @@ mas **não mexe no liga/desliga** que a clínica escolheu:
 | [tcle-concluido-aviso](./times/tcle-concluido-aviso/) | Quando o TCLE de uma venda fica completo, mostra um cartão na tela do papel escolhido (padrão: médico) com o botão para abrir o termo na venda (snippet; entra desligado) | 1 (script) | baixo |
 | [aniversario-atendimento](./times/aniversario-atendimento/) | Ao abrir o atendimento no dia do aniversário do paciente, mostra a quem abriu um selo "Aniversário hoje" no cabeçalho e um cartão com a mensagem de parabéns pronta (snippet com gatilho de navegação; entra desligado; lê dado sensível do paciente) | 1 (script) | médio |
 | [whatsapp-orcamento](./times/whatsapp-orcamento/) | Ao abrir o orçamento, mostra a quem abriu um botão no canto que leva à conversa com o paciente na Central de Conversas (snippet com gatilho de navegação; entra desligado) | 1 (script) | baixo |
+| [bloqueio-pedido-remocao-avisos](./times/bloqueio-pedido-remocao-avisos/) | Quando alguém pede para remover um bloqueio da agenda, avisa na tela quem criou o bloqueio, o dono da agenda e o papel escolhido (padrão: administrador); no desfecho, fecha o aviso e conta a quem pediu | 2 (script) | baixo |
 
 Cada pasta tem o `manifest.json` (para importar) e um `README.md` (o que faz, o que pede, o risco).
 

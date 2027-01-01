@@ -4,7 +4,7 @@ Time de **3 agentes `script`** (sem IA, sem custo de token) que cuida do que o e
 
 | Agente | Quando roda (padrão, fuso de São Paulo) | O que faz |
 |---|---|---|
-| **`estoque_avisos`** | dia útil às 8h | junta os alertas novos (validade, mínimo, prazo do consignado) num **resumo** para os papéis escolhidos |
+| **`estoque_avisos`** | dia útil às 8h | junta os alertas novos (validade, mínimo, prazo do consignado, kit sem baixa) num **resumo** para os papéis escolhidos |
 | **`estoque_reposicao`** (novo na 1.1) | dia útil às 7h30 | abre **uma tarefa de reposição por produto × local** que caiu abaixo do mínimo |
 | **`estoque_relatorio_fornecedor`** (novo na 1.1) | segunda às 9h | manda por **e-mail a cada fornecedor do consignado** o que foi usado e ainda aguarda reposição |
 
@@ -35,12 +35,17 @@ O aviso aparece no sino da Central, com o link para o estoque (onde fica o paine
   - **lote vencido**: lote com saldo e validade passada (urgente);
   - **lote perto de vencer**: validade dentro da antecedência da configuração do estoque (padrão 30 dias);
   - **abaixo do mínimo**: saldo do local menor ou igual ao mínimo do local (urgente quando o saldo é zero);
-  - **consignado com prazo vencido** e **consignado perto do prazo**: só com o consignado ligado.
+  - **consignado com prazo vencido** e **consignado perto do prazo**: só com o consignado ligado;
+  - **procedimento concluído sem baixar o kit inteiro** (novo na 1.3): o procedimento tem kit de materiais e foi
+    concluído sem a baixa de tudo o que o kit pede. Vale com o kit obrigatório ou não. O alerta fica 7 dias no
+    estoque; a lista completa está na aba "Sem baixa do kit".
 - **Um resumo por rodada:** contagem por severidade e tipo (urgente primeiro) e as primeiras linhas (`max_linhas`,
-  padrão 10): produto, local, lote e validade, ou remessa (nota e fornecedor) e prazo, e a quantidade ou o mínimo.
+  padrão 10): produto, local, lote e validade, ou remessa (nota e fornecedor) e prazo, e a quantidade ou o mínimo. No
+  kit: procedimento (ou o nome do kit), dia, motivo e até 3 materiais que faltaram. Quem concluiu não aparece.
   Os alertas não trazem nenhum dado de paciente.
 - **Sem aviso repetido:** depois do aviso, o time marca cada alerta como avisado no estoque. O alerta só volta se a
-  condição sumir e aparecer de novo (ex.: o saldo foi reposto e caiu outra vez).
+  condição sumir e aparecer de novo (ex.: o saldo foi reposto e caiu outra vez). No kit, volta também quando o estoque
+  refaz a conta e o que falta muda (ex.: trocaram o procedimento do ato).
 - **Falha no aviso não marca:** se o aviso não chegar a todos os papéis, nada é marcado e os alertas voltam na rodada
   seguinte (melhor repetir do que perder). O resumo da execução fica com `acao_bloqueada`.
 - **Sem nada novo, sai limpo:** sem alerta, ou só com tipos desligados, não manda aviso.
@@ -127,6 +132,10 @@ real é resolvido em privado na instalação.
 > recusada: o resumo se repete a cada dia útil e a reposição abre a mesma tarefa de novo. Quem instalou a 1.1
 > reimporta a 1.2 (ou concede `estoque:avisar` aos dois service-accounts).
 
+> **1.3:** o resumo passa a trazer o procedimento concluído sem baixar o kit inteiro, ligado por padrão (valor "Avisar
+> procedimento concluído sem baixar o kit inteiro"). Nenhuma permissão nova. Exige o estoque com esse alerta: antes
+> dele, o tipo simplesmente não aparece.
+
 ## Cartão de risco: **alto** (por causa do relatório ao fornecedor)
 
 | | `estoque_avisos` | `estoque_reposicao` | `estoque_relatorio_fornecedor` |
@@ -164,6 +173,7 @@ real é resolvido em privado na instalação.
 | Avisar lote vencido ou perto de vencer | ligado | desliga os dois tipos de validade |
 | Avisar saldo abaixo do mínimo do local | ligado | desliga o tipo do mínimo (no resumo; a tarefa de reposição é do outro agente) |
 | Avisar consignado vencido ou perto do prazo | ligado | desliga os dois tipos do consignado |
+| Avisar procedimento concluído sem baixar o kit inteiro | ligado | desliga o tipo do kit |
 | Também como notificação do Windows/navegador | ligado | além do cartão na Central (resumo e aviso à gestão) |
 | `papel_reposicao` — papel que recebe a tarefa de reposição | `administrador` | um papel só |
 | `cron_reposicao` — quando abrir as tarefas | `30 7 * * 1-5` | cron de 5 campos, fuso de São Paulo |
@@ -173,7 +183,8 @@ real é resolvido em privado na instalação.
 | `cron_relatorio` — quando mandar o relatório | `0 9 * * 1` | cron de 5 campos, fuso de São Paulo |
 
 Outros ajustes (configuração do agente, sem redeploy):
-- `estoque_avisos`: `tipos` (liga/desliga cada um dos 5 tipos), `max_linhas` (`10`, até 30), `link`;
+- `estoque_avisos`: `tipos` (liga/desliga cada um dos 6 tipos), `max_linhas` (`10`, até 30), `link`,
+  `fuso_horas` (`-3`: o dia mostrado na linha do kit);
 - `estoque_reposicao`: `max_por_rodada` (`50`, até 200), `link` (`/financeiro/estoque`; a tarefa leva
   `?item=<produto>`);
 - `estoque_relatorio_fornecedor`: `max_linhas_email` (`300`, até 1000), `link` (para o aviso à gestão),

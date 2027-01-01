@@ -18,9 +18,10 @@ o comportamento agora é deste time, que a clínica liga e desliga na Central.
 
 - **Toda liberação conta:** a feita pela médica na tela **e** a feita pelo time
   [`laudo-liberacao-automatica`](../laudo-liberacao-automatica/) (se instalado).
-- **Canais:** WhatsApp, pelo modelo aprovado pelo WhatsApp para este aviso, quando houver; senão, **e-mail**. Quem
-  escolhe o canal é o serviço de mensagens (entrega com alternativa). Sem o modelo de WhatsApp aprovado, o aviso sai
-  só por e-mail.
+- **Canais:** primeiro o **aplicativo do portal**, quando o paciente tem o app com os avisos ligados e a clínica deixou
+  ligada a opção "Lembretes pelo app primeiro" (ela vale também para este aviso). Tocar no aviso abre o exame no portal.
+  Sem o app, com a opção desligada ou se o aviso do app falhar: WhatsApp, pelo modelo aprovado para este aviso, quando
+  houver; senão, **e-mail**. Quem escolhe o canal é o serviço de mensagens. O aviso sai por **um** canal, não por todos.
 - **Sem duplicar:** cada aviso leva a chave `resultado_exame:<paciente>:<exame>` (só identificadores, sem dado
   pessoal). O mesmo exame liberado de novo, ou o mesmo evento entregue duas vezes, volta `deduplicado`: o paciente
   recebe **um** aviso por exame.
@@ -44,7 +45,7 @@ instalação.
 
 ## Risco: **médio**
 
-- 📤 **Envia mensagem ao paciente** (WhatsApp ou e-mail), sozinho, a cada resultado liberado.
+- 📤 **Envia mensagem ao paciente** (app, WhatsApp ou e-mail), sozinho, a cada resultado liberado.
 - ✅ **Não** lê prontuário, cadastro nem resultado. O texto **não** tem dado de saúde.
 - ⚠️ Se a clínica liberar resultados por engano, o paciente recebe o aviso; o aviso só diz que há um resultado no
   portal.
@@ -58,7 +59,7 @@ instalação.
 O time **vem desligado**. Para usar:
 
 1. Confira o modelo `resultado_exame` no serviço de mensagens. Para sair por WhatsApp, o modelo de WhatsApp deste
-   aviso precisa estar **aprovado** e vinculado (sem variáveis). Sem ele, o aviso vai só por e-mail.
+   aviso precisa estar **aprovado** e vinculado (sem variáveis). Sem ele, quem não recebe pelo app recebe por e-mail.
 2. Importe este `manifest.json` (Central → Inteligência Artificial → Importar) e conceda ao papel do agente a
    permissão acima.
 3. Ligue o agente `laudo_aviso` na lista de agentes (Central → Inteligência Artificial → agentes → ligar). É ali que
@@ -69,4 +70,11 @@ O time **vem desligado**. Para usar:
 > "desligado" do manifesto só vale quando o agente é criado (primeira importação ou depois de apagado).
 
 > **Publicação:** este time entra no catálogo depois que a release 2026.11.7 estiver em produção (ele depende do
-> evento e do modelo de mensagem que sobem nela).
+> evento e do modelo de mensagem que sobem nela). A versão 1.1 depende do serviço de mensagens com o aviso de resultado
+> pelo app.
+
+## Versões
+| Versão | O que mudou |
+|---|---|
+| **1.1** | O aviso segue o canal preferido: app do paciente primeiro, quando a clínica deixa e ele tem os avisos ligados; senão, WhatsApp ou e-mail, como antes. Nenhuma permissão nova |
+| **1.0** | Primeira versão |

@@ -1,6 +1,6 @@
 {
   "chave": "pedido-carteirinha",
-  "versao": "1.1",
+  "versao": "1.2",
   "nome": "Leitura da carteirinha pedida",
   "descricao": "Quando o paciente responde ao pedido de carteirinha pelo WhatsApp (foto, ou número e validade por escrito), a IA lê e cria uma solicitação de convênio para a recepção aprovar. Se não entender, passa a conversa para a recepção.",
   "escopo": "por-tenant",
@@ -13,7 +13,7 @@
         "ticket:transfer",
         "carteirinha:extrair",
         "autorizacao_convenio:fila",
-        "convenio:list",
+        "convenio_paciente:list",
         "convenio_solicitacao:list",
         "convenio_solicitacao:create"
       ]

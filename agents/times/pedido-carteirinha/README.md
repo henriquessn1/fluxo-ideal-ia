@@ -44,7 +44,7 @@ antes do global.
 | `ticket:transfer` | passar a conversa para a fila da recepção |
 | `carteirinha:extrair` | a leitura da carteirinha (foto ou texto) |
 | `autorizacao_convenio:fila` | achar o convênio e o paciente do item pedido |
-| `convenio:list` | ver se o paciente já tem esse convênio (alterar × adicionar) |
+| `convenio_paciente:list` | ver se o paciente já tem esse convênio (alterar × adicionar) |
 | `convenio_solicitacao:list` | não duplicar uma solicitação pendente |
 | `convenio_solicitacao:create` | criar a solicitação para a recepção aprovar |
 
@@ -69,7 +69,7 @@ da carteirinha nem dado do paciente em log ou nota.
 
 ## Instalação (Central → Inteligência Artificial → Importar)
 
-Requer: interacoes ≥ 0.6.911, clientes ≥ 0.7.599, agentes ≥ 0.3.104 e o pedido de carteirinha (H4) configurado.
+Requer: interacoes ≥ 0.6.911, clientes da release 2026.12.5 (é ele que registra a permissão `convenio_paciente:list`), agentes ≥ 0.3.104 e o pedido de carteirinha (H4) configurado.
 
 1. Importe este `manifest.json` e conceda ao service-account os grants acima.
 2. Confira a chave da IA (cofre da Central) — sem ela a leitura falha e tudo vai para a recepção.
@@ -80,3 +80,19 @@ Requer: interacoes ≥ 0.6.911, clientes ≥ 0.7.599, agentes ≥ 0.3.104 e o pe
 > - O agente de texto precisa se chamar `carteirinha-convenio-texto` (é por esse nome que a leitura o chama).
 >   Renomear na Central faz a leitura por texto falhar.
 > - Carteirinha **sem validade impressa** vai para a recepção (o cadastro exige a validade).
+
+## Para quem já usa a 1.1
+
+A carteirinha do paciente passou a ter permissão própria (`convenio_paciente:list`), separada da do cadastro de
+convênios da clínica (`convenio:list`). A clínica decide quando deixar de aceitar a antiga. **Atualize o time para a 1.2
+antes disso**: a 1.1 perde a leitura da carteirinha no dia em que a antiga deixar de valer.
+
+- Atualizar pela Central **acrescenta** a permissão nova ao papel do time e **não tira** a antiga. Por isso o time lê a
+  carteirinha antes e depois da mudança.
+- Depois que a clínica deixar de aceitar a antiga, dá para retirar `convenio:list` do papel `botfn-carteirinha`: este
+  time não a usa mais.
+
+## Versões
+| Versão | O que mudou |
+|---|---|
+| **1.2** | Lê a carteirinha do paciente pela permissão própria (`convenio_paciente:list`, no lugar de `convenio:list`). O comportamento não muda |

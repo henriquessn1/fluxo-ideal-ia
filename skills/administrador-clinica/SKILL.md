@@ -3,8 +3,8 @@ name: administrador-clinica
 description: A "planta baixa" da clínica no Fluxo Ideal — configurar a identidade do estabelecimento (dados, contato, endereço, branding/white-label), cadastrar e gerir os profissionais (inclusive o que atende sem acesso ao sistema; especialidades, registros de conselho, grade de horários, vínculos, documentos), os convênios aceitos, o catálogo de especialidades e o site público. Use para "cadastra a Dra. X", "adiciona esse convênio", "quais médicos temos?", "veste a marca da clínica", "monta o estabelecimento novo". Criar login/acesso (IAM) fica FORA.
 audience: [ia, humano]
 depends_on: [identidade-clinica, profissionais, especialidades, convenios, salas-recursos]
-version: 0.8.0
-updated: 2026-12-01
+version: 0.9.0
+updated: 2026-12-31
 ---
 
 # Administrador da clínica
@@ -219,8 +219,7 @@ Ideias que orientam quase tudo:
   busca de recursos.
 - **Cadastrar/editar:** criar, editar ou remover uma sala/consultório/equipamento (tipo, capacidade,
   ativo) → ferramenta de gestão de recurso (**pré-visualiza** antes de gravar). É **cadastro** institucional,
-  sem PII. *Agendar por sala* (alocar num agendamento e bloquear dupla-ocupação) é do domínio da agenda —
-  ainda em construção.
+  sem PII. Reservar a sala num agendamento e ver a agenda dela (dia e semana) é da skill `secretaria`.
 
 **Erros técnicos da instalação (diagnóstico)**
 - **Ler:** os erros técnicos recentes que os serviços e a própria Central registraram nesta instalação →
@@ -362,8 +361,8 @@ horários** e **documentos**. CPF é write-only.
   identidade privilegiada e fica **fora** (nunca a gestão de acessos). Este papel cadastra o profissional como
   **dado** (registro, especialidades, horários, documentos) e pode **criar** o que não usa o sistema, mas
   **não** cria nem gere o **acesso** de ninguém ao sistema.
-- **Agendar por sala** (alocar um recurso num agendamento e bloquear dupla-ocupação) ainda **não** existe —
-  o **cadastro** de salas/equipamentos é aqui, mas a **agenda por recurso** é capacidade futura (domínio da agenda).
+- **Agendar por sala** (reservar sala ou equipamento num agendamento, ver o dia ou a semana da sala, bloquear a sala)
+  → `secretaria`. Aqui fica só o **cadastro** das salas e dos equipamentos.
 - **Excluir um estabelecimento** é irreversível e fica fora deste papel.
 - Não expõe como estabelecimento, profissionais e convênios são armazenados por dentro — só como
   **configurá-los, consultá-los e pensá-los**.

@@ -12,7 +12,7 @@
 ## Skills
 
 - [precificador](https://fluxoideal.com/skills/precificador/SKILL.md): o sistema de precificação — catálogo, tabelas de preço, condições e formas de pagamento, favoritos, cobertura de convênio/coparticipação, e como tudo converge em orçamento e venda.
-- [secretaria](https://fluxoideal.com/skills/secretaria/SKILL.md): recepção e agenda — cadastrar/encontrar pacientes, marcar/remarcar/cancelar, disponibilidade de horários e contexto de conversas.
+- [secretaria](https://fluxoideal.com/skills/secretaria/SKILL.md): recepção e agenda — cadastrar/encontrar pacientes, marcar/remarcar/cancelar, a agenda do dia e da semana (profissional, sala ou equipamento), disponibilidade de horários e contexto de conversas.
 - [auxiliar-medico](https://fluxoideal.com/skills/auxiliar-medico/SKILL.md): o fluxo operacional do atendimento — check-in, etapas de estado, comentários da equipe, pendências e métricas.
 - [medico](https://fluxoideal.com/skills/medico/SKILL.md): o papel médico assistido por IA — conduzir e documentar o atendimento (adendo write-only), ver a fila do dia; a IA nunca lê o prontuário.
 - [designer-documentos](https://fluxoideal.com/skills/designer-documentos/SKILL.md): desenhar e gerir documentos — templates (sistema × design), conteúdo/versão, simular, publicar e documentos gerados por paciente.
